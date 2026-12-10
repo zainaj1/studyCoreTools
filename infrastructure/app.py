@@ -1,0 +1,64 @@
+import json
+import os
+from pathlib import Path
+
+from aws_cdk import App, Environment, Tags
+
+from infrastructure.stacks.gateway_stack import GatewayStack
+from infrastructure.stacks.storage_stack import StorageStack
+from infrastructure.stacks.tools_stack import ToolStack
+from shared.authorization import AuthorizedJob
+
+
+def deployment_environment():
+    account = os.environ.get("CDK_DEFAULT_ACCOUNT")
+    region = os.environ.get("CDK_DEFAULT_REGION")
+    if not account or not region:
+        raise ValueError("Set CDK_DEFAULT_ACCOUNT and CDK_DEFAULT_REGION before synthesis")
+    return Environment(account=account, region=region)
+
+
+def main():
+    app = App()
+    env = deployment_environment()
+    config_path = app.node.try_get_context("config")
+    config = json.loads(Path(config_path).read_text()) if config_path else {}
+    stage = config.get("stage", "dev")
+    AuthorizedJob(stage, "config")  # Reject path/glob characters in infrastructure names.
+    prefix = f"studycore-{stage}"
+    user = config.get("dev_user_id", "test-user")
+    jobs = config.get("dev_job_ids", ["test-job"])
+    for job in jobs:
+        AuthorizedJob(user, job)
+    bucket = config.get("existing_bucket_name")
+    if not bucket:
+        bucket = StorageStack(app, f"{prefix}-storage", termination_protection=True, env=env).bucket
+    functions = {}
+    for name in ("read_notes", "read_slide", "read_artifact", "save_artifact", "generate_pdf"):
+        stack = ToolStack(
+            app,
+            f"{prefix}-{name.replace('_', '-')}",
+            env=env,
+            tool_name=name,
+            prefix=prefix,
+            bucket=bucket,
+            dev_user=user,
+            dev_jobs=jobs,
+            enable_dev_auth=config.get("enable_dev_auth") is True,
+        )
+        functions[name] = stack.function
+    GatewayStack(
+        app,
+        f"{prefix}-gateway",
+        prefix=prefix,
+        env=env,
+        functions=functions,
+        existing=config.get("existing_gateway"),
+    )
+    Tags.of(app).add("Project", "StudyCore")
+    Tags.of(app).add("Environment", stage)
+    app.synth()
+
+
+if __name__ == "__main__":
+    main()

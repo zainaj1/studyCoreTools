@@ -1,0 +1,7 @@
+{
+  "app": ".venv/bin/python -m infrastructure.app",
+  "context": {
+    "@aws-cdk/aws-lambda:useCdkManagedLogGroup": true,
+    "@aws-cdk/core:defaultCrossStackReferences": "strong"
+  }
+}

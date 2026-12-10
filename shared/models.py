@@ -1,0 +1,119 @@
+"""Agent-facing contracts and the deterministic renderer's input format."""
+
+from enum import StrEnum
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, model_validator
+
+Identifier = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")]
+Text = Annotated[str, StringConstraints(min_length=1, max_length=10000)]
+
+
+class Contract(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+class ArtifactType(StrEnum):
+    EXTRACTED = "extracted"
+    RESEARCH = "research"
+    STUDY_GUIDE = "study_guide"
+
+
+class JobRequest(Contract):
+    job_id: Identifier = Field(description="An approved job ID; never a path or user ID")
+
+
+class SlideRequest(JobRequest):
+    source_id: Identifier = Field(description="Slide ID without extension, for example slide-01")
+
+
+class ArtifactRequest(JobRequest):
+    artifact_type: ArtifactType = Field(description="One of extracted, research, study_guide")
+
+
+class SaveArtifactRequest(ArtifactRequest):
+    content: dict[str, JsonValue] = Field(
+        description="JSON object to persist as the intermediate artifact"
+    )
+
+
+class VisualReference(Contract):
+    location: Literal["input", "output"] = "input"
+    source_id: Identifier
+    extension: Literal["png", "jpg", "jpeg"] = "png"
+    caption: str = Field(default="", max_length=1000)
+
+
+class KeyConcept(Contract):
+    term: Text
+    explanation: Text
+
+
+class GuideTable(Contract):
+    headers: list[Text] = Field(min_length=1, max_length=8)
+    rows: list[list[Text]] = Field(default_factory=list, max_length=200)
+
+    @model_validator(mode="after")
+    def matching_columns(self):
+        if any(len(row) != len(self.headers) for row in self.rows):
+            raise ValueError("Every row must match the header column count")
+        return self
+
+
+class Section(Contract):
+    heading: Text
+    paragraphs: list[Text] = Field(default_factory=list, max_length=50)
+    bullet_points: list[Text] = Field(default_factory=list, max_length=100)
+    key_concepts: list[KeyConcept] = Field(default_factory=list, max_length=50)
+    examples: list[Text] = Field(default_factory=list, max_length=50)
+    tables: list[GuideTable] = Field(default_factory=list, max_length=10)
+    summary: str = Field(default="", max_length=10000)
+    visuals: list[VisualReference] = Field(default_factory=list, max_length=5)
+
+
+class StudyGuide(Contract):
+    title: Text
+    introduction: str = Field(default="", max_length=10000)
+    sections: list[Section] = Field(min_length=1, max_length=30)
+    summary: str = Field(default="", max_length=10000)
+    references: list[Text] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def bounded_visual_count(self):
+        if sum(len(section.visuals) for section in self.sections) > 20:
+            raise ValueError("A study guide may contain at most 20 visual references")
+        return self
+
+
+class ArtifactResponse(Contract):
+    job_id: str
+    artifact_key: str
+
+
+class NotesResponse(ArtifactResponse):
+    source_id: Literal["notes"] = "notes"
+    content: str
+    content_type: Literal["text/plain"] = "text/plain"
+
+
+class SlideResponse(ArtifactResponse):
+    source_id: str
+    content_type: Literal["image/png", "image/jpeg"]
+    size_bytes: int
+
+
+class ReadArtifactResponse(ArtifactResponse):
+    artifact_type: ArtifactType
+    content: dict[str, JsonValue]
+
+
+class SaveArtifactResponse(ArtifactResponse):
+    artifact_type: ArtifactType
+    status: Literal["saved"] = "saved"
+    size_bytes: int
+
+
+class PdfResponse(ArtifactResponse):
+    status: Literal["generated"] = "generated"
+    content_type: Literal["application/pdf"] = "application/pdf"
+    size_bytes: int

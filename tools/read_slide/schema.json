@@ -1,0 +1,61 @@
+{
+  "name": "read_slide",
+  "description": "Get PNG/JPEG slide metadata; this does not supply image pixels to the model.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "description": "An approved job ID; never a path or user ID"
+      },
+      "source_id": {
+        "type": "string",
+        "description": "Slide ID without extension, for example slide-01"
+      }
+    },
+    "required": [
+      "job_id",
+      "source_id"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string"
+      },
+      "artifact_key": {
+        "type": "string"
+      },
+      "source_id": {
+        "type": "string"
+      },
+      "content_type": {
+        "type": "string",
+        "description": "Allowed values: image/png, image/jpeg."
+      },
+      "size_bytes": {
+        "type": "integer"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ]
+      }
+    }
+  }
+}

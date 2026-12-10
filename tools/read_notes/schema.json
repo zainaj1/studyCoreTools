@@ -1,0 +1,57 @@
+{
+  "name": "read_notes",
+  "description": "Read original UTF-8 notes for an authorized job.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "description": "An approved job ID; never a path or user ID"
+      }
+    },
+    "required": [
+      "job_id"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string"
+      },
+      "artifact_key": {
+        "type": "string"
+      },
+      "source_id": {
+        "type": "string",
+        "description": "Value: notes."
+      },
+      "content": {
+        "type": "string"
+      },
+      "content_type": {
+        "type": "string",
+        "description": "Value: text/plain."
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ]
+      }
+    }
+  }
+}

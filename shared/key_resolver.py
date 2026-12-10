@@ -1,0 +1,38 @@
+"""The only module that constructs document object keys."""
+
+from pydantic import TypeAdapter
+
+from shared.authorization import AuthorizedJob
+from shared.models import ArtifactType, Identifier, VisualReference
+
+ARTIFACT_FILENAMES = {
+    ArtifactType.EXTRACTED: "extracted.json",
+    ArtifactType.RESEARCH: "research.json",
+    ArtifactType.STUDY_GUIDE: "study-guide.json",
+}
+IMAGE_CONTENT_TYPES = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg"}
+
+
+class JobKeys:
+    def __init__(self, job: AuthorizedJob):
+        self.prefix = f"users/{job.user_id}/jobs/{job.job_id}/"
+
+    def notes(self) -> str:
+        return self.prefix + "inputs/notes.txt"
+
+    def slide_prefix(self, source_id: str) -> str:
+        TypeAdapter(Identifier).validate_python(source_id)
+        return self.prefix + f"inputs/{source_id}."
+
+    def slide_candidates(self, source_id: str) -> list[str]:
+        return [self.slide_prefix(source_id) + extension for extension in IMAGE_CONTENT_TYPES]
+
+    def artifact(self, artifact_type: ArtifactType) -> str:
+        return self.prefix + "intermediate/" + ARTIFACT_FILENAMES[ArtifactType(artifact_type)]
+
+    def pdf(self) -> str:
+        return self.prefix + "outputs/study-guide.pdf"
+
+    def visual(self, reference: VisualReference) -> str:
+        folder = "inputs" if reference.location == "input" else "outputs/visuals"
+        return self.prefix + f"{folder}/{reference.source_id}.{reference.extension}"

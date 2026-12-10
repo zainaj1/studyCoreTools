@@ -1,0 +1,67 @@
+{
+  "name": "save_artifact",
+  "description": "Save an intermediate JSON artifact. Overwrites use last-writer-wins semantics.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "description": "An approved job ID; never a path or user ID"
+      },
+      "artifact_type": {
+        "type": "string",
+        "description": "One of extracted, research, study_guide Allowed values: extracted, research, study_guide."
+      },
+      "content": {
+        "type": "object",
+        "description": "JSON object to persist as the intermediate artifact"
+      }
+    },
+    "required": [
+      "job_id",
+      "artifact_type",
+      "content"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string"
+      },
+      "artifact_key": {
+        "type": "string"
+      },
+      "artifact_type": {
+        "type": "string",
+        "description": "Allowed values: extracted, research, study_guide."
+      },
+      "status": {
+        "type": "string",
+        "description": "Value: saved."
+      },
+      "size_bytes": {
+        "type": "integer"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ]
+      }
+    }
+  }
+}

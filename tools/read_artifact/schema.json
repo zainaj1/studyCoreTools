@@ -1,0 +1,58 @@
+{
+  "name": "read_artifact",
+  "description": "Read an extracted, research, or study_guide intermediate JSON artifact.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "description": "An approved job ID; never a path or user ID"
+      },
+      "artifact_type": {
+        "type": "string",
+        "description": "One of extracted, research, study_guide Allowed values: extracted, research, study_guide."
+      }
+    },
+    "required": [
+      "job_id",
+      "artifact_type"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string"
+      },
+      "artifact_key": {
+        "type": "string"
+      },
+      "artifact_type": {
+        "type": "string",
+        "description": "Allowed values: extracted, research, study_guide."
+      },
+      "content": {
+        "type": "object"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ]
+      }
+    }
+  }
+}

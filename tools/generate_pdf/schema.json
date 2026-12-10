@@ -1,0 +1,57 @@
+{
+  "name": "generate_pdf",
+  "description": "Render the study_guide artifact as a PDF and return its reference.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "description": "An approved job ID; never a path or user ID"
+      }
+    },
+    "required": [
+      "job_id"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string"
+      },
+      "artifact_key": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "description": "Value: generated."
+      },
+      "content_type": {
+        "type": "string",
+        "description": "Value: application/pdf."
+      },
+      "size_bytes": {
+        "type": "integer"
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+[project]
+name = "studycore-tools"
+version = "0.1.0"
+description = "Job-scoped StudyCore tools for Lambda and AgentCore Gateway"
+requires-python = ">=3.12,<3.13"
+dependencies = ["boto3>=1.42,<2", "pydantic>=2.12,<3"]
+
+[project.optional-dependencies]
+pdf = ["reportlab>=4.4,<5", "Pillow>=12,<14"]
+dev = ["pytest>=8,<10", "ruff>=0.14,<1", "aws-cdk-lib>=2.240,<3", "constructs>=10,<11", "httpx>=0.28,<1", "mcp>=1.25,<2", "pypdf>=6,<7"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["integration: explicitly enabled tests against dedicated AWS test data"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
