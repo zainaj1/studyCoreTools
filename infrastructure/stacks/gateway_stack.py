@@ -16,6 +16,7 @@ class GatewayStack(Stack):
         prefix: str,
         functions: dict,
         existing: dict | None = None,
+        web_search_enabled: bool = False,
         **kwargs,
     ):
         super().__init__(scope, construct_id, **kwargs)
@@ -68,6 +69,20 @@ class GatewayStack(Stack):
                 )
             ],
         )
+        if web_search_enabled:
+            invocation_policy.add_statements(
+                iam.PolicyStatement(
+                    actions=["bedrock-agentcore:InvokeWebSearch"],
+                    resources=[
+                        self.format_arn(
+                            service="bedrock-agentcore",
+                            account="aws",
+                            resource="tool",
+                            resource_name="web-search.v1",
+                        )
+                    ],
+                )
+            )
         invocation_policy.attach_to_role(role)
         root = Path(__file__).resolve().parents[2]
         for tool_name, function in functions.items():

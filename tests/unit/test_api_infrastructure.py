@@ -64,6 +64,8 @@ def test_document_function_preserves_existing_http_api(tmp_path):
         "PolicyDocument"
     ]["Statement"]
     writes = [item for item in statements if item["Action"] == "s3:PutObject"]
+    listing = next(item for item in statements if item["Action"] == "s3:ListBucket")
+    assert "users/*/jobs/*/inputs/*" in listing["Condition"]["StringLike"]["s3:prefix"]
     assert "status.json" not in json.dumps(writes)
     assert "outputs/*" not in json.dumps(writes)
 

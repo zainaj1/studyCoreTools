@@ -180,3 +180,6 @@ Uploads now require `fileName` and preserve it exactly. The extension must match
 `contentType`; `.jpg` and `.jpeg` are both preserved. Duplicate names return 409,
 and upload tickets sign `IfNoneMatch: *`; callers must send `If-None-Match: *` on
 PUT. Update the backend and any manually maintained Lambda examples together.
+
+The documents role also permits exact-prefix input lookups (`users/*/jobs/*/inputs/*`)
+for duplicate-name detection. The invocation role retains its narrower list scope.

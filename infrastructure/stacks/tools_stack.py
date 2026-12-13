@@ -1,3 +1,4 @@
+from itertools import product
 from pathlib import Path
 
 from aws_cdk import CfnOutput, Duration, RemovalPolicy, Stack
@@ -11,6 +12,15 @@ from shared.authorization import AuthorizedJob
 from shared.key_resolver import ARTIFACT_FILENAMES, JobKeys
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def extension_patterns(extensions):
+    """S3 keys preserve filename case; IAM resource matching is case-sensitive."""
+    return [
+        "".join(letters)
+        for extension in extensions
+        for letters in product(*[(letter.lower(), letter.upper()) for letter in extension])
+    ]
 
 
 class ToolStack(Stack):
@@ -62,14 +72,17 @@ class ToolStack(Stack):
                 job_prefix + "intermediate/" + name for name in ARTIFACT_FILENAMES.values()
             ]
             if tool_name == "read_notes":
-                reads.append(job_prefix + "inputs/*.txt")
+                reads.extend(
+                    job_prefix + f"inputs/*.{extension}"
+                    for extension in extension_patterns(("txt",))
+                )
             elif tool_name == "list_inputs":
                 reads.append(job_prefix + "inputs/*")
                 list_prefixes.append(job_prefix + "inputs/")
             elif tool_name == "read_slide":
                 reads.extend(
                     job_prefix + f"inputs/*.{extension}"
-                    for extension in ("png", "jpg", "jpeg", "pdf")
+                    for extension in extension_patterns(("png", "jpg", "jpeg", "pdf"))
                 )
                 list_prefixes.append(job_prefix + "inputs/*")
             elif tool_name == "read_artifact":

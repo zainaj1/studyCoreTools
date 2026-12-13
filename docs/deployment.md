@@ -171,9 +171,9 @@ make lint
 make schemas
 make package
 npx --no-install cdk diff --all \
-  -c config=infrastructure/deployment.example.json
+  -c config=infrastructure/existing.deployment.json
 npx --no-install cdk deploy --all \
-  -c config=infrastructure/deployment.example.json \
+  -c config=infrastructure/existing.deployment.json \
   --outputs-file cdk-outputs.json
 ```
 
@@ -182,12 +182,24 @@ For a code-only change to one tool, such as `read_notes`:
 ```sh
 .venv/bin/python -m scripts.package_lambdas --tool read_notes
 npx --no-install cdk diff studycore-dev-read-notes \
-  -c config=infrastructure/deployment.example.json
+  -c config=infrastructure/existing.deployment.json
 npx --no-install cdk deploy studycore-dev-read-notes --exclusively \
-  -c config=infrastructure/deployment.example.json
+  -c config=infrastructure/existing.deployment.json
 ```
 
-Deploy the full set of stacks once before using individual updates. All six ZIPs must still exist locally because the CDK app constructs every stack during synthesis. If shared code changes, rebuild and deploy every affected tool. If a tool schema changes, regenerate schemas and deploy the Gateway stack too; the all-tools sequence above covers this. Keep construct IDs stable to avoid replacements.
+Deploy the full set of stacks once before using individual updates. All six ZIPs must still exist locally because the CDK app constructs every stack during synthesis. If shared code changes, rebuild and deploy every affected tool. If a tool schema changes, regenerate schemas and deploy the Gateway stack too; the all-tools sequence above covers this. Keep construct IDs stable to avoid replacements. The maintained
+`infrastructure/existing.deployment.json` retains the CDK-managed storage and Gateway,
+uses `AUTH_MODE=runtime`, and includes the existing HTTP Lambdas. Do not turn these
+managed resources into imports or enable fixture authentication when updating this
+runtime. The existing Web Search connector target is left in place; the Gateway
+stack manages only its required `InvokeWebSearch` permission when enabled.
+
+The December 13, 2026 deployment corrected all six tool Lambdas from fixture
+authorization to runtime authorization, including their job-scoped S3 permissions.
+Reader permissions include uppercase and mixed-case extensions because original
+upload filenames are retained. The document Lambda also lists exact input keys to
+reject duplicate filenames. Use the existing-runtime configuration for subsequent
+updates; the fixture example would restrict real jobs to `test-user` / `test-job`.
 
 ## Reusing existing resources
 

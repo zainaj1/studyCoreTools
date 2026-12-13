@@ -44,6 +44,10 @@ def test_runtime_tools_have_only_their_job_file_permissions(tmp_path, tool_name)
         assert "s3:GetObject" not in policies and "inputs/" not in policies
     if tool_name == "generate_pdf":
         assert "outputs/study-guide.pdf" in policies
+    if tool_name == "read_notes":
+        assert "inputs/*.TXT" in policies and "inputs/*.TxT" in policies
+    if tool_name == "read_slide":
+        assert "inputs/*.PNG" in policies and "inputs/*.PdF" in policies
 
 
 def test_runtime_auth_rejects_enabled_fixture_auth(tmp_path):
@@ -87,7 +91,14 @@ def test_synthesize_security_and_gateway(tmp_path):
         )
         functions[name] = stack.function
         stacks[name] = stack
-    gateway = GatewayStack(app, "gateway", prefix="studycore-test", functions=functions, env=env)
+    gateway = GatewayStack(
+        app,
+        "gateway",
+        prefix="studycore-test",
+        functions=functions,
+        env=env,
+        web_search_enabled=True,
+    )
     for name, stack in stacks.items():
         template = Template.from_stack(stack)
         template.has_resource_properties(
@@ -105,6 +116,9 @@ def test_synthesize_security_and_gateway(tmp_path):
     template.has_resource_properties(
         "AWS::BedrockAgentCore::Gateway", {"AuthorizerType": "AWS_IAM", "ProtocolType": "MCP"}
     )
+    policies = json.dumps(template.find_resources("AWS::IAM::Policy"))
+    assert "bedrock-agentcore:InvokeWebSearch" in policies
+    assert ":bedrock-agentcore:us-east-2:aws:tool/web-search.v1" in policies
     template.resource_count_is("AWS::BedrockAgentCore::GatewayTarget", 6)
     targets = template.find_resources("AWS::BedrockAgentCore::GatewayTarget")
     for resource in targets.values():

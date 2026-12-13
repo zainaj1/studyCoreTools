@@ -63,6 +63,7 @@ def main():
         env=env,
         functions=functions,
         existing=config.get("existing_gateway"),
+        web_search_enabled=config.get("web_search_enabled", False),
     )
     api_config = config.get("api_functions")
     if api_config:

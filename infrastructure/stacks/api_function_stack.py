@@ -142,6 +142,11 @@ class APIFunctionStack(Stack):
             iam.PolicyStatement(
                 actions=["s3:ListBucket"],
                 resources=[bucket.bucket_arn],
-                conditions={"StringLike": {"s3:prefix": [root + "inputs/", root + "status.json"]}},
+                conditions={
+                    "StringLike": {
+                        "s3:prefix": [root + "inputs/", root + "status.json"]
+                        + ([root + "inputs/*"] if function_name == "documents" else [])
+                    }
+                },
             )
         )
