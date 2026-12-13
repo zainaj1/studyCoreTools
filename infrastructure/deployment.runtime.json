@@ -1,0 +1,5 @@
+{
+  "stage": "dev",
+  "auth_mode": "runtime",
+  "enable_dev_auth": false
+}

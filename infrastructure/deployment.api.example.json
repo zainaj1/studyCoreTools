@@ -1,0 +1,15 @@
+{
+  "stage": "dev",
+  "existing_bucket_name": "studycore-dev-storage-documents7e5b2978-vj9xxmdyvi4y",
+  "enable_dev_auth": false,
+  "dev_user_id": "test-user",
+  "dev_job_ids": [
+    "test-job"
+  ],
+  "api_functions": {
+    "http_api_id": "9lfbfqp7sg",
+    "http_api_stage": "$default",
+    "runtime_arn": "arn:aws:bedrock-agentcore:us-east-2:437616925098:runtime/studyCoreRuntime_default_agent-s80DtPH69j",
+    "runtime_qualifier": "DEFAULT"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "name": "list_inputs",
+  "description": "Discover bounded inputs for the bound job.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string",
+        "description": "Job ID injected by the trusted runtime wrapper"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "User UUID injected by the trusted runtime, never model-selected"
+      }
+    },
+    "required": [
+      "job_id"
+    ]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "job_id": {
+        "type": "string"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "source_id": {
+              "type": "string"
+            },
+            "file_name": {
+              "type": "string"
+            },
+            "content_type": {
+              "type": "string"
+            },
+            "size_bytes": {
+              "type": "integer"
+            },
+            "etag": {
+              "type": "string"
+            },
+            "version_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source_id",
+            "file_name",
+            "content_type",
+            "size_bytes",
+            "etag"
+          ]
+        }
+      },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ]
+      }
+    }
+  }
+}

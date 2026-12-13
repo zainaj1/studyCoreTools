@@ -47,7 +47,11 @@ def test_notes_utf8_and_missing(deps):
     ],
 )
 def test_invalid_requests(deps, name, model, service, event):
-    assert handle(event, None, name, model, service, deps)["error"]["code"] == "invalid_request"
+    assert handle(event, None, name, model, service, deps)["error"]["code"] == (
+        "unauthorized"
+        if event.get("user_id") == "other" and name in {"read_notes", "generate_pdf"}
+        else "invalid_request"
+    )
 
 
 @pytest.mark.parametrize("job_id", ["other-job", "unknown-job"])

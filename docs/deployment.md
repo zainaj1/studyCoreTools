@@ -1,6 +1,15 @@
 # Deploy StudyCore tools to AWS Lambda
 
-This guide walks through a first development deployment, testing it, and updating it later. CDK deploys five Python Lambda functions (`read_notes`, `read_slide`, `read_artifact`, `save_artifact`, and `generate_pdf`), their permissions and logs, a private S3 bucket, and an IAM-authenticated AgentCore Gateway.
+For the document and invocation HTTP functions, follow [API function deployment](api-functions.md).
+Packaging now builds eight ZIPs: six MCP tools and two HTTP API functions.
+
+
+> This is the isolated fixture/CDK workflow. For the existing StudyCore runtime,
+> use the [manual runtime deployment guide](../../studyCoreBackend/docs/agentcore-lambda-setup.md),
+> including `AUTH_MODE=runtime` and its role policies.
+
+
+This guide walks through a first development deployment, testing it, and updating it later. CDK deploys six Python Lambda functions (`list_inputs`, `read_notes`, `read_slide`, `read_artifact`, `save_artifact`, and `generate_pdf`), their permissions and logs, a private S3 bucket, and an IAM-authenticated AgentCore Gateway.
 
 **The example configuration is for synthetic test data only.** It authorizes `test-user` / `test-job`; all allowed callers share that test identity. Production multi-tenant authorization is not implemented.
 
@@ -47,7 +56,7 @@ make package
 
 Stop and fix any failing command before continuing. These commands do not deploy resources. Dependency installation and packaging download packages.
 
-When packaging succeeds, `build/` contains five ZIP files, one per tool. The script downloads Linux x86_64/Python 3.12 dependencies so the packages work on Lambda even when built on macOS. The PDF package also includes Pillow and ReportLab. A missing compatible wheel fails the build rather than using a host-specific dependency.
+When packaging succeeds, `build/` contains eight ZIP files: one per MCP tool plus documents and invoke_runtime. The script downloads Linux x86_64/Python 3.12 dependencies so the packages work on Lambda even when built on macOS. The PDF package also includes Pillow and ReportLab. A missing compatible wheel fails the build rather than using a host-specific dependency.
 
 Optional: run `make sample` to render a local example PDF at `build/sample-study-guide.pdf`.
 
@@ -88,7 +97,7 @@ npx --no-install cdk diff --all \
   -c config=infrastructure/deployment.example.json
 ```
 
-Synthesis requires all five ZIPs from step 2. Review the diff, especially IAM permissions, new resources, and any replacements. CDK diff contacts AWS and may create a temporary change set.
+Synthesis requires all six ZIPs from step 2. Review the diff, especially IAM permissions, new resources, and any replacements. CDK diff contacts AWS and may create a temporary change set.
 
 ## 5. Deploy
 
@@ -178,7 +187,7 @@ npx --no-install cdk deploy studycore-dev-read-notes --exclusively \
   -c config=infrastructure/deployment.example.json
 ```
 
-Deploy the full set of stacks once before using individual updates. All five ZIPs must still exist locally because the CDK app constructs every stack during synthesis. If shared code changes, rebuild and deploy every affected tool. If a tool schema changes, regenerate schemas and deploy the Gateway stack too; the all-tools sequence above covers this. Keep construct IDs stable to avoid replacements.
+Deploy the full set of stacks once before using individual updates. All six ZIPs must still exist locally because the CDK app constructs every stack during synthesis. If shared code changes, rebuild and deploy every affected tool. If a tool schema changes, regenerate schemas and deploy the Gateway stack too; the all-tools sequence above covers this. Keep construct IDs stable to avoid replacements.
 
 ## Reusing existing resources
 
@@ -230,7 +239,7 @@ These tests call AWS, persist test artifacts, and check the generated PDF in S3.
 
 ## Removing the development deployment
 
-Run these commands only when you intend to remove the deployed tools. Remove Gateway targets first, then the five tool stacks:
+Run these commands only when you intend to remove the deployed tools. Remove Gateway targets first, then the six tool stacks:
 
 ```sh
 npx --no-install cdk destroy studycore-dev-gateway \

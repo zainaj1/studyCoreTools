@@ -17,8 +17,9 @@ class JobKeys:
     def __init__(self, job: AuthorizedJob):
         self.prefix = f"users/{job.user_id}/jobs/{job.job_id}/"
 
-    def notes(self) -> str:
-        return self.prefix + "inputs/notes.txt"
+    def notes(self, source_id: str = "notes") -> str:
+        TypeAdapter(Identifier).validate_python(source_id)
+        return self.prefix + f"inputs/{source_id}.txt"
 
     def slide_prefix(self, source_id: str) -> str:
         TypeAdapter(Identifier).validate_python(source_id)
@@ -26,6 +27,9 @@ class JobKeys:
 
     def slide_candidates(self, source_id: str) -> list[str]:
         return [self.slide_prefix(source_id) + extension for extension in IMAGE_CONTENT_TYPES]
+
+    def source_candidates(self, source_id: str) -> list[str]:
+        return self.slide_candidates(source_id) + [self.slide_prefix(source_id) + "pdf"]
 
     def artifact(self, artifact_type: ArtifactType) -> str:
         return self.prefix + "intermediate/" + ARTIFACT_FILENAMES[ArtifactType(artifact_type)]

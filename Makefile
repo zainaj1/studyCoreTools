@@ -1,6 +1,6 @@
 CONFIG ?= infrastructure/deployment.example.json
 
-.PHONY: install test lint format schemas package synth diff sample
+.PHONY: install test lint format schemas package synth diff deploy deploy-api sample
 install:
 	uv sync --all-extras
 	npm ci
@@ -30,3 +30,11 @@ diff:
 
 sample:
 	.venv/bin/python -m scripts.render_sample
+
+# Build current source before deploying; API routes remain manually managed.
+deploy: schemas package
+	npx --no-install cdk deploy --all -c config=$(CONFIG)
+
+# Update only the two HTTP functions when MCP tools are already deployed.
+deploy-api: schemas package
+	npx --no-install cdk deploy 'studycore-*-documents' 'studycore-*-invoke-runtime' -c config=$(CONFIG)

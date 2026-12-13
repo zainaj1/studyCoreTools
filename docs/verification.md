@@ -1,3 +1,16 @@
+# Status-file integration verification
+
+Current offline checks: 107 tests passed, 1 live-AWS test skipped; Ruff and formatting
+passed. The two HTTP API functions are included in this total. All eight Linux
+x86_64/Python 3.12 ZIPs built and passed source-parity, CRC, dependency and ELF checks.
+CDK strict synthesis passed with both API function stacks; templates create route-scoped
+Lambda permissions and no HTTP API/route resources. Tests include six Gateway targets, generated schema parity, runtime identity,
+source versions, transfer tickets and PDF visual snapshot enforcement. No AWS
+resources were deployed. Rebuild all packages before deploying changed shared code. See [API function deployment](api-functions.md).
+
+The following records describe earlier fixture verification and packages, not a
+new deployment of the status-file integration.
+
 # Implementation verification — 2026-12-09
 
 - Python 3.12 virtual environment installed from `uv.lock`; local CDK CLI installed from `package-lock.json`.

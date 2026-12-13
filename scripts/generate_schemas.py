@@ -5,23 +5,27 @@ from pathlib import Path
 
 from shared.models import (
     ArtifactRequest,
+    InputListResponse,
     JobRequest,
+    NotesRequest,
     NotesResponse,
+    PdfRequest,
     PdfResponse,
     ReadArtifactResponse,
     SaveArtifactRequest,
     SaveArtifactResponse,
     SlideRequest,
-    SlideResponse,
+    SourceTransferResponse,
     StudyGuide,
 )
 
 CONTRACTS = {
-    "read_notes": (JobRequest, NotesResponse, "Read original UTF-8 notes for an authorized job."),
+    "list_inputs": (JobRequest, InputListResponse, "Discover bounded inputs for the bound job."),
+    "read_notes": (NotesRequest, NotesResponse, "Read original UTF-8 notes for an authorized job."),
     "read_slide": (
         SlideRequest,
-        SlideResponse,
-        "Get PNG/JPEG slide metadata; this does not supply image pixels to the model.",
+        SourceTransferResponse,
+        "Get a conditional source download ticket for bound PNG/JPEG/PDF intake.",
     ),
     "read_artifact": (
         ArtifactRequest,
@@ -34,7 +38,7 @@ CONTRACTS = {
         "Save an intermediate JSON artifact. Overwrites use last-writer-wins semantics.",
     ),
     "generate_pdf": (
-        JobRequest,
+        PdfRequest,
         PdfResponse,
         "Render the study_guide artifact as a PDF and return its reference.",
     ),

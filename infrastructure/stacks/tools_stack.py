@@ -8,8 +8,7 @@ from aws_cdk import aws_s3 as s3
 from constructs import Construct
 
 from shared.authorization import AuthorizedJob
-from shared.key_resolver import JobKeys
-from shared.models import ArtifactType
+from shared.key_resolver import ARTIFACT_FILENAMES, JobKeys
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -28,10 +27,16 @@ class ToolStack(Stack):
         dev_user: str,
         dev_jobs: list[str],
         enable_dev_auth: bool,
+        auth_mode: str | None = None,
         code: lambda_.Code | None = None,
         **kwargs,
     ):
         super().__init__(scope, construct_id, **kwargs)
+        auth_mode = auth_mode or ("single_user_dev" if enable_dev_auth else "deny")
+        if auth_mode not in {"deny", "single_user_dev", "runtime"}:
+            raise ValueError("auth_mode must be deny, single_user_dev or runtime")
+        if auth_mode == "runtime" and enable_dev_auth:
+            raise ValueError("Runtime authentication cannot enable development fixtures")
         if isinstance(bucket, str):
             bucket = s3.Bucket.from_bucket_name(self, "ExistingDocuments", bucket)
         function_name = f"{prefix}-{tool_name.replace('_', '-')}"
@@ -47,32 +52,48 @@ class ToolStack(Stack):
         )
         log_group.grant_write(role)
         reads, writes, list_prefixes = [], [], []
-        for job_id in dev_jobs:
-            keys = JobKeys(AuthorizedJob(dev_user, job_id))
+        job_prefixes = (
+            ["users/*/jobs/*/"]
+            if auth_mode == "runtime"
+            else [JobKeys(AuthorizedJob(dev_user, job)).prefix for job in dev_jobs]
+        )
+        for job_prefix in job_prefixes:
+            artifacts = [
+                job_prefix + "intermediate/" + name for name in ARTIFACT_FILENAMES.values()
+            ]
             if tool_name == "read_notes":
-                reads.append(keys.notes())
+                reads.append(job_prefix + "inputs/*.txt")
+            elif tool_name == "list_inputs":
+                reads.append(job_prefix + "inputs/*")
+                list_prefixes.append(job_prefix + "inputs/")
             elif tool_name == "read_slide":
                 reads.extend(
-                    keys.prefix + f"inputs/*.{extension}" for extension in ("png", "jpg", "jpeg")
+                    job_prefix + f"inputs/*.{extension}"
+                    for extension in ("png", "jpg", "jpeg", "pdf")
                 )
-                list_prefixes.append(keys.prefix + "inputs/*")
+                list_prefixes.append(job_prefix + "inputs/*")
             elif tool_name == "read_artifact":
-                reads.extend(keys.artifact(kind) for kind in ArtifactType)
+                reads.extend(artifacts)
             elif tool_name == "save_artifact":
-                writes.extend(keys.artifact(kind) for kind in ArtifactType)
+                writes.extend(artifacts)
             elif tool_name == "generate_pdf":
-                reads.append(keys.artifact(ArtifactType.STUDY_GUIDE))
+                reads.append(job_prefix + "intermediate/study-guide.json")
                 reads.extend(
-                    keys.prefix + f"{folder}/*.{extension}"
+                    job_prefix + f"{folder}/*.{extension}"
                     for folder in ("inputs", "outputs/visuals")
                     for extension in ("png", "jpg", "jpeg")
                 )
-                writes.append(keys.pdf())
+                writes.append(job_prefix + "outputs/study-guide.pdf")
         for action, keys in (("s3:GetObject", reads), ("s3:PutObject", writes)):
             if keys:
                 role.add_to_policy(
                     iam.PolicyStatement(
-                        actions=[action], resources=[bucket.arn_for_objects(key) for key in keys]
+                        actions=(
+                            [action, "s3:GetObjectVersion"]
+                            if action == "s3:GetObject"
+                            else [action]
+                        ),
+                        resources=[bucket.arn_for_objects(key) for key in keys],
                     )
                 )
         if list_prefixes:
@@ -102,9 +123,12 @@ class ToolStack(Stack):
             timeout=Duration.seconds(90 if tool_name == "generate_pdf" else 30),
             environment={
                 "BUCKET_NAME": bucket.bucket_name,
-                "AUTH_MODE": "single_user_dev" if enable_dev_auth else "deny",
-                "DEV_USER_ID": dev_user,
-                "DEV_JOB_IDS": ",".join(dev_jobs),
+                "AUTH_MODE": auth_mode,
+                **(
+                    {"DEV_USER_ID": dev_user, "DEV_JOB_IDS": ",".join(dev_jobs)}
+                    if auth_mode == "single_user_dev"
+                    else {}
+                ),
                 "MAX_RESPONSE_BYTES": "200000",
                 "MAX_ARTIFACT_BYTES": "150000",
                 "MAX_IMAGE_BYTES": "5000000",

@@ -1,1 +1,8 @@
-{"stage":"dev","enable_dev_auth":true,"dev_user_id":"test-user","dev_job_ids":["test-job"]}
+{
+    "stage": "dev",
+    "enable_dev_auth": true,
+    "dev_user_id": "test-user",
+    "dev_job_ids": [
+        "test-job"
+    ]
+}

@@ -1,5 +1,16 @@
 # StudyCoreTools
 
+The document and invocation HTTP Lambdas are now included under `functions/`.
+See [HTTP API function deployment](docs/api-functions.md) for configuration, automatic
+packaging and CDK deployment. Existing HTTP API routes remain manually managed.
+
+
+The six tools now support identifier-bound generation, UUID source discovery,
+conditional source reads and PDF input. See the [current generation setup guide](../studyCoreBackend/docs/agentcore-lambda-setup.md)
+for `AUTH_MODE=runtime`, updated target schemas and manual IAM grants. The fixture
+workflow below remains for isolated tests; it is not the multi-user deployment configuration.
+
+
 Five Python 3.12 Lambda tools expose deterministic document operations to StudyCoreRuntime through an IAM-authenticated Amazon Bedrock AgentCore Gateway. This repository contains no LLM calls, agent prompts, HTTP server, or workflow state machine.
 
 ```mermaid
@@ -100,4 +111,4 @@ Grant the Runtime role `bedrock-agentcore:InvokeGateway` on the output Gateway A
 
 There are no NAT gateways, instances, containers running continuously, or provisioned Lambda concurrency. Charges are usage-based Lambda, Gateway, S3, and logs; CDK bootstrap storage also has costs. As an illustration, 1,000 jobs at 10 Gateway requests each cost about $0.05 for Gateway API requests at $0.005/1,000, excluding indexing/search and all other services. Use the current [AgentCore pricing](https://aws.amazon.com/bedrock/agentcore/pricing/), [Lambda pricing](https://aws.amazon.com/lambda/pricing/), [S3 pricing](https://aws.amazon.com/s3/pricing/), and [CloudWatch pricing](https://aws.amazon.com/cloudwatch/pricing/) for your region and traffic. This estimate is not an account quote and assumes no free tier. Versioned overwrites retain old data and increase storage.
 
-Known limits: development-only authorization; last-writer-wins updates; bounded documents; Latin-font PDF typography (no LaTeX engine or guaranteed multilingual glyph coverage); PNG/JPEG-only visuals. Existing SSE-KMS buckets require additional key grants that this MVP does not configure. Existing Gateway configuration must be verified before attaching targets. Deployment ZIP builds and synthesis with the actual packages have passed. Live Gateway response behavior and Linux Lambda execution still require the documented AWS smoke checks; unit tests cannot establish those.
+Known limits: runtime authorization requires a restricted trusted IAM caller; last-writer-wins updates; bounded documents; Latin-font PDF typography (no LaTeX engine or guaranteed multilingual glyph coverage); PNG/JPEG-only visuals. Existing SSE-KMS buckets require additional key grants that this MVP does not configure. Existing Gateway configuration must be verified before attaching targets. Deployment ZIP builds and synthesis with the actual packages have passed. Live Gateway response behavior and Linux Lambda execution still require the documented AWS smoke checks; unit tests cannot establish those.

@@ -1,11 +1,12 @@
 import os
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 
 class Settings(BaseModel):
     bucket_name: str = Field(min_length=3)
-    auth_mode: str = "deny"
+    auth_mode: Literal["deny", "single_user_dev", "runtime"] = "deny"
     dev_user_id: str = ""
     dev_job_ids: tuple[str, ...] = ()
     max_response_bytes: int = Field(default=200_000, ge=1024, le=1_000_000)

@@ -7,14 +7,29 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOL_NAMES = ("read_notes", "read_slide", "read_artifact", "save_artifact", "generate_pdf")
+TOOL_NAMES = (
+    "list_inputs",
+    "read_notes",
+    "read_slide",
+    "read_artifact",
+    "save_artifact",
+    "generate_pdf",
+)
+API_FUNCTION_NAMES = ("documents", "invoke_runtime")
+FUNCTION_NAMES = TOOL_NAMES + API_FUNCTION_NAMES
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tool", choices=TOOL_NAMES, help="Build only this Lambda")
+    parser.add_argument(
+        "--function",
+        "--tool",
+        dest="function",
+        choices=FUNCTION_NAMES,
+        help="Build only this Lambda",
+    )
     args = parser.parse_args()
-    selected = (args.tool,) if args.tool else TOOL_NAMES
+    selected = (args.function,) if args.function else FUNCTION_NAMES
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="package-", dir=build) as temp:
@@ -62,11 +77,12 @@ def main():
                 shutil.copytree(
                     ROOT / "shared", asset / "shared", ignore=shutil.ignore_patterns("__pycache__")
                 )
-                (asset / "tools").mkdir()
-                shutil.copy2(ROOT / "tools" / "__init__.py", asset / "tools" / "__init__.py")
+                package = "functions" if name in API_FUNCTION_NAMES else "tools"
+                (asset / package).mkdir()
+                shutil.copy2(ROOT / package / "__init__.py", asset / package / "__init__.py")
                 shutil.copytree(
-                    ROOT / "tools" / name,
-                    asset / "tools" / name,
+                    ROOT / package / name,
+                    asset / package / name,
                     ignore=shutil.ignore_patterns("__pycache__"),
                 )
                 shutil.make_archive(str(build / name), "zip", asset)

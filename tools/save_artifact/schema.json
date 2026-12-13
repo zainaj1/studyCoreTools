@@ -6,7 +6,11 @@
     "properties": {
       "job_id": {
         "type": "string",
-        "description": "An approved job ID; never a path or user ID"
+        "description": "Job ID injected by the trusted runtime wrapper"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "User UUID injected by the trusted runtime, never model-selected"
       },
       "artifact_type": {
         "type": "string",

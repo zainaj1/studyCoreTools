@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from aws_cdk import App, Environment
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk.assertions import Template
@@ -9,6 +10,55 @@ from infrastructure.stacks.gateway_stack import GatewayStack
 from infrastructure.stacks.storage_stack import StorageStack
 from infrastructure.stacks.tools_stack import ToolStack
 from scripts.generate_schemas import CONTRACTS, tool_schema
+
+
+@pytest.mark.parametrize("tool_name", CONTRACTS)
+def test_runtime_tools_have_only_their_job_file_permissions(tmp_path, tool_name):
+    app = App(outdir=str(tmp_path / "cdk"))
+    stack = ToolStack(
+        app,
+        "runtime-tool",
+        tool_name=tool_name,
+        prefix="studycore-test",
+        bucket="studycore-documents",
+        dev_user="test-user",
+        dev_jobs=["test-job"],
+        enable_dev_auth=False,
+        auth_mode="runtime",
+        env=Environment(account="111122223333", region="us-east-2"),
+        code=lambda_.Code.from_inline("def handler(event, context): pass"),
+    )
+    template = Template.from_stack(stack)
+    function = next(iter(template.find_resources("AWS::Lambda::Function").values()))
+    env = function["Properties"]["Environment"]["Variables"]
+    assert env["AUTH_MODE"] == "runtime"
+    assert "DEV_USER_ID" not in env and "DEV_JOB_IDS" not in env
+    policies = json.dumps(template.find_resources("AWS::IAM::Policy"))
+    assert "users/*/jobs/*/" in policies
+    assert "test-user" not in policies and "test-job" not in policies
+    assert "status.json" not in policies and "s3:DeleteObject" not in policies
+    assert '"s3:*"' not in policies
+    if tool_name in {"list_inputs", "read_notes", "read_slide", "read_artifact"}:
+        assert "s3:PutObject" not in policies
+    if tool_name == "save_artifact":
+        assert "s3:GetObject" not in policies and "inputs/" not in policies
+    if tool_name == "generate_pdf":
+        assert "outputs/study-guide.pdf" in policies
+
+
+def test_runtime_auth_rejects_enabled_fixture_auth(tmp_path):
+    with pytest.raises(ValueError, match="development fixtures"):
+        ToolStack(
+            App(outdir=str(tmp_path)),
+            "invalid",
+            tool_name="read_notes",
+            prefix="test",
+            bucket="studycore-documents",
+            dev_user="test-user",
+            dev_jobs=["test-job"],
+            enable_dev_auth=True,
+            auth_mode="runtime",
+        )
 
 
 def test_generated_schemas_are_current():
@@ -55,7 +105,7 @@ def test_synthesize_security_and_gateway(tmp_path):
     template.has_resource_properties(
         "AWS::BedrockAgentCore::Gateway", {"AuthorizerType": "AWS_IAM", "ProtocolType": "MCP"}
     )
-    template.resource_count_is("AWS::BedrockAgentCore::GatewayTarget", 5)
+    template.resource_count_is("AWS::BedrockAgentCore::GatewayTarget", 6)
     targets = template.find_resources("AWS::BedrockAgentCore::GatewayTarget")
     for resource in targets.values():
         definition = resource["Properties"]["TargetConfiguration"]["Mcp"]["Lambda"]["ToolSchema"][
@@ -70,7 +120,7 @@ def test_synthesize_security_and_gateway(tmp_path):
         "AWS::S3::Bucket", {"VersioningConfiguration": {"Status": "Enabled"}}
     )
     assembly = app.synth()
-    assert len(assembly.stacks) == 7
+    assert len(assembly.stacks) == 8
 
 
 def test_existing_storage_and_gateway_are_not_recreated(tmp_path):

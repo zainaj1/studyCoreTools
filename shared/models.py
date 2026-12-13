@@ -20,10 +20,19 @@ class ArtifactType(StrEnum):
 
 
 class JobRequest(Contract):
-    job_id: Identifier = Field(description="An approved job ID; never a path or user ID")
+    job_id: Identifier = Field(description="Job ID injected by the trusted runtime wrapper")
+    user_id: str = Field(
+        default="", description="User UUID injected by the trusted runtime, never model-selected"
+    )
 
 
-class SlideRequest(JobRequest):
+class NotesRequest(JobRequest):
+    source_id: Identifier = "notes"
+    etag: str = ""
+    version_id: str = ""
+
+
+class SlideRequest(NotesRequest):
     source_id: Identifier = Field(description="Slide ID without extension, for example slide-01")
 
 
@@ -91,15 +100,38 @@ class ArtifactResponse(Contract):
 
 
 class NotesResponse(ArtifactResponse):
-    source_id: Literal["notes"] = "notes"
+    source_id: str = "notes"
     content: str
     content_type: Literal["text/plain"] = "text/plain"
 
 
 class SlideResponse(ArtifactResponse):
     source_id: str
-    content_type: Literal["image/png", "image/jpeg"]
+    content_type: Literal["image/png", "image/jpeg", "application/pdf"]
     size_bytes: int
+
+
+class SourceTransferResponse(SlideResponse):
+    download_url: str
+    required_headers: dict[str, str]
+
+
+class InputSource(Contract):
+    source_id: Identifier
+    file_name: str
+    content_type: str
+    size_bytes: int
+    etag: str
+    version_id: str = ""
+
+
+class PdfRequest(JobRequest):
+    sources: list[InputSource] = Field(default_factory=list, max_length=30)
+
+
+class InputListResponse(Contract):
+    job_id: str
+    items: list[InputSource]
 
 
 class ReadArtifactResponse(ArtifactResponse):

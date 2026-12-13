@@ -6,7 +6,20 @@
     "properties": {
       "job_id": {
         "type": "string",
-        "description": "An approved job ID; never a path or user ID"
+        "description": "Job ID injected by the trusted runtime wrapper"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "User UUID injected by the trusted runtime, never model-selected"
+      },
+      "source_id": {
+        "type": "string"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "version_id": {
+        "type": "string"
       }
     },
     "required": [
@@ -23,8 +36,7 @@
         "type": "string"
       },
       "source_id": {
-        "type": "string",
-        "description": "Value: notes."
+        "type": "string"
       },
       "content": {
         "type": "string"

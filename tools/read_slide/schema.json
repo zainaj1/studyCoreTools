@@ -1,16 +1,26 @@
 {
   "name": "read_slide",
-  "description": "Get PNG/JPEG slide metadata; this does not supply image pixels to the model.",
+  "description": "Get a conditional source download ticket for bound PNG/JPEG/PDF intake.",
   "inputSchema": {
     "type": "object",
     "properties": {
       "job_id": {
         "type": "string",
-        "description": "An approved job ID; never a path or user ID"
+        "description": "Job ID injected by the trusted runtime wrapper"
+      },
+      "user_id": {
+        "type": "string",
+        "description": "User UUID injected by the trusted runtime, never model-selected"
       },
       "source_id": {
         "type": "string",
         "description": "Slide ID without extension, for example slide-01"
+      },
+      "etag": {
+        "type": "string"
+      },
+      "version_id": {
+        "type": "string"
       }
     },
     "required": [
@@ -32,10 +42,16 @@
       },
       "content_type": {
         "type": "string",
-        "description": "Allowed values: image/png, image/jpeg."
+        "description": "Allowed values: image/png, image/jpeg, application/pdf."
       },
       "size_bytes": {
         "type": "integer"
+      },
+      "download_url": {
+        "type": "string"
+      },
+      "required_headers": {
+        "type": "object"
       },
       "error": {
         "type": "object",

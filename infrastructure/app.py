@@ -4,6 +4,7 @@ from pathlib import Path
 
 from aws_cdk import App, Environment, Tags
 
+from infrastructure.stacks.api_function_stack import APIFunctionStack
 from infrastructure.stacks.gateway_stack import GatewayStack
 from infrastructure.stacks.storage_stack import StorageStack
 from infrastructure.stacks.tools_stack import ToolStack
@@ -34,7 +35,14 @@ def main():
     if not bucket:
         bucket = StorageStack(app, f"{prefix}-storage", termination_protection=True, env=env).bucket
     functions = {}
-    for name in ("read_notes", "read_slide", "read_artifact", "save_artifact", "generate_pdf"):
+    for name in (
+        "list_inputs",
+        "read_notes",
+        "read_slide",
+        "read_artifact",
+        "save_artifact",
+        "generate_pdf",
+    ):
         stack = ToolStack(
             app,
             f"{prefix}-{name.replace('_', '-')}",
@@ -45,6 +53,7 @@ def main():
             dev_user=user,
             dev_jobs=jobs,
             enable_dev_auth=config.get("enable_dev_auth") is True,
+            auth_mode=config.get("auth_mode"),
         )
         functions[name] = stack.function
     GatewayStack(
@@ -55,6 +64,21 @@ def main():
         functions=functions,
         existing=config.get("existing_gateway"),
     )
+    api_config = config.get("api_functions")
+    if api_config:
+        for name in ("documents", "invoke_runtime"):
+            APIFunctionStack(
+                app,
+                f"{prefix}-{name.replace('_', '-')}",
+                env=env,
+                function_name=name,
+                prefix=prefix,
+                bucket=bucket,
+                http_api_id=api_config["http_api_id"],
+                http_api_stage=api_config.get("http_api_stage", "$default"),
+                runtime_arn=api_config["runtime_arn"],
+                runtime_qualifier=api_config.get("runtime_qualifier", "DEFAULT"),
+            )
     Tags.of(app).add("Project", "StudyCore")
     Tags.of(app).add("Environment", stage)
     app.synth()

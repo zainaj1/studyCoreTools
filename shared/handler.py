@@ -28,7 +28,7 @@ def handle(
         if gateway_tool and gateway_tool.rsplit("___", 1)[-1] != tool_name:
             raise ToolError("invalid_request", "Tool routing mismatch")
         deps = dependencies or get_dependencies()
-        job = deps.authorizer.authorize(request.job_id)
+        job = deps.authorizer.authorize(request.job_id, request.user_id)
         response = service(request, job, deps).model_dump(mode="json")
         if len(json_bytes(response)) > deps.settings.max_response_bytes:
             raise too_large()

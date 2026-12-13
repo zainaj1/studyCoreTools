@@ -38,17 +38,22 @@ def parse_json(data: bytes) -> dict[str, JsonValue]:
 class ObjectMetadata:
     content_type: str
     size_bytes: int
+    etag: str = ""
+    version_id: str = ""
 
 
 class Storage(Protocol):
-    def read_binary(self, key: str, limit: int) -> bytes: ...
+    def read_binary(
+        self, key: str, limit: int, *, etag: str = "", version_id: str = ""
+    ) -> bytes: ...
     def read_text(self, key: str, limit: int) -> str: ...
     def read_json(self, key: str, limit: int) -> dict[str, JsonValue]: ...
     def write_binary(self, key: str, content: bytes, content_type: str, limit: int) -> int: ...
     def write_json(self, key: str, content: dict, limit: int) -> int: ...
-    def metadata(self, key: str) -> ObjectMetadata: ...
+    def metadata(self, key: str, *, version_id: str = "") -> ObjectMetadata: ...
     def exists(self, key: str) -> bool: ...
     def list_keys(self, prefix: str) -> list[str]: ...
+    def source_url(self, key: str, etag: str, version_id: str) -> str: ...
 
 
 class S3Storage:
@@ -75,8 +80,8 @@ class S3Storage:
         except BotoCoreError as exc:
             raise ToolError("storage_error", "Storage connection failed", retryable=True) from exc
 
-    def read_binary(self, key: str, limit: int) -> bytes:
-        response = self._call("get_object", Key=key)
+    def read_binary(self, key: str, limit: int, *, etag: str = "", version_id: str = "") -> bytes:
+        response = self._call("get_object", Key=key, **self._version_args(etag, version_id))
         body = response["Body"]
         try:
             if response["ContentLength"] > limit:
@@ -108,10 +113,13 @@ class S3Storage:
     def write_json(self, key: str, content: dict, limit: int) -> int:
         return self.write_binary(key, json_bytes(content), "application/json", limit)
 
-    def metadata(self, key: str) -> ObjectMetadata:
-        response = self._call("head_object", Key=key)
+    def metadata(self, key: str, *, version_id: str = "") -> ObjectMetadata:
+        response = self._call("head_object", Key=key, **self._version_args("", version_id))
         return ObjectMetadata(
-            response.get("ContentType", "application/octet-stream"), response["ContentLength"]
+            response.get("ContentType", "application/octet-stream").split(";")[0],
+            response["ContentLength"],
+            response.get("ETag", ""),
+            response.get("VersionId", ""),
         )
 
     def exists(self, key: str) -> bool:
@@ -123,7 +131,23 @@ class S3Storage:
 
     def list_keys(self, prefix: str) -> list[str]:
         # Slide lookup is bounded; ambiguous/unexpected objects are rejected by the service.
-        response = self._call("list_objects_v2", Prefix=prefix, MaxKeys=10)
+        response = self._call("list_objects_v2", Prefix=prefix, MaxKeys=100)
         if response.get("IsTruncated"):
-            raise ToolError("invalid_content", "Too many objects match this slide ID")
+            raise ToolError("invalid_content", "Too many input objects; split this job")
         return [item["Key"] for item in response.get("Contents", [])]
+
+    @staticmethod
+    def _version_args(etag: str, version_id: str) -> dict:
+        result = {}
+        if etag:
+            result["IfMatch"] = etag
+        if version_id and version_id != "null":
+            result["VersionId"] = version_id
+        return result
+
+    def source_url(self, key: str, etag: str, version_id: str) -> str:
+        return self.client.generate_presigned_url(
+            "get_object",
+            Params={"Bucket": self.bucket, "Key": key, **self._version_args(etag, version_id)},
+            ExpiresIn=300,
+        )

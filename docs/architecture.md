@@ -1,5 +1,10 @@
 # Architecture and trust boundaries
 
+> Historical fixture design. The active generation runtime uses trusted IAM-bound
+> UUID context, source discovery, version-pinned input reads and serialized stages.
+> See [current deployment and trust boundaries](../../studyCoreBackend/docs/agentcore-lambda-setup.md).
+
+
 ## Why these components
 
 The backend owns authentication, uploads, and job creation. Runtime owns agents and orchestration. These tools own deterministic reads, writes, and rendering. Keeping those responsibilities separate lets a tool be tested without a model and gives every operation a narrow IAM policy.
