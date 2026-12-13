@@ -60,3 +60,28 @@ def test_runtime_diagram_contract_stays_in_sync():
     )
     if runtime.exists():
         assert runtime.read_text() == Path("shared/diagrams.py").read_text()
+
+
+def test_overlapping_model_positions_are_separated():
+    from reportlab.graphics.shapes import Rect
+
+    from tools.generate_pdf.diagrams import render_diagram
+
+    value = diagram("flowchart")
+    value.nodes[1].x = value.nodes[0].x
+    value.nodes[1].y = value.nodes[0].y
+    boxes = [s for s in render_diagram(value).contents if isinstance(s, Rect)]
+    a, b = boxes
+    assert abs(a.x - b.x) >= a.width or abs(a.y - b.y) >= a.height
+
+
+def test_scientific_notation_is_readable_and_markup_stays_literal():
+    from tools.generate_pdf.text import scientific_text
+
+    assert scientific_text("CO₂ and 10²") == "CO2 and 10^(2)"
+    assert scientific_text("<b>H₂O</b>", markup=True) == "&lt;b&gt;H<sub>2</sub>O&lt;/b&gt;"
+    guide = StudyGuide(title="CO₂", sections=[{"heading": "H₂O", "paragraphs": ["NADP⁺ and 10²"]}])
+    pdf = render_pdf(guide, lambda _: b"", 2_000_000)
+    text = "".join(p.extract_text() for p in PdfReader(BytesIO(pdf)).pages)
+    assert "■" not in text
+    assert "CO2" in text and "H2O" in text and "NADP+" in text

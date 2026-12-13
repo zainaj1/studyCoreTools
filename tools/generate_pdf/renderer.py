@@ -3,7 +3,6 @@
 import warnings
 from collections.abc import Callable
 from io import BytesIO
-from xml.sax.saxutils import escape
 
 from PIL import Image as PillowImage
 from PIL import UnidentifiedImageError
@@ -24,6 +23,7 @@ from reportlab.platypus import (
 from shared.exceptions import ToolError, too_large
 from shared.models import StudyGuide, VisualReference
 from tools.generate_pdf.diagrams import render_diagram
+from tools.generate_pdf.text import scientific_text
 
 PAGE_WIDTH = 612
 PAGE_HEIGHT = 792
@@ -87,7 +87,7 @@ def render_pdf(
 
     def paragraph(text: str, style: str = "BodyText") -> Paragraph:
         # ReportLab parses a small markup language; escaping makes all user text literal.
-        return Paragraph(escape(text).replace("\n", "<br/>"), styles[style])
+        return Paragraph(scientific_text(text, markup=True).replace("\n", "<br/>"), styles[style])
 
     story = [paragraph(guide.title, "Title"), Spacer(1, 12)]
     if guide.introduction:
@@ -96,7 +96,7 @@ def render_pdf(
         story.append(paragraph(section.heading, "Heading1"))
         story.extend(paragraph(text) for text in section.paragraphs)
         story.extend(
-            Paragraph(escape(text), styles["BodyText"], bulletText="\u2022")
+            Paragraph(scientific_text(text, markup=True), styles["BodyText"], bulletText="\u2022")
             for text in section.bullet_points
         )
         for concept in section.key_concepts:
