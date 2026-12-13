@@ -12,7 +12,9 @@ def execute(
 ) -> SaveArtifactResponse:
     if request.artifact_type == ArtifactType.STUDY_GUIDE:
         try:
-            StudyGuide.model_validate(request.content)
+            guide = StudyGuide.model_validate(request.content)
+            if deps.settings.auth_mode == "runtime" and any(s.visuals for s in guide.sections):
+                raise ToolError("invalid_content", "Use generated diagrams, not slide images")
         except ValidationError as exc:
             raise ToolError(
                 "invalid_content", "Content does not match the study guide schema"

@@ -175,3 +175,8 @@ conditional-start races, timeout ambiguity, status corruption, artifact scoping 
 CDK permissions. The [backend generation guide](../../studyCoreBackend/docs/agentcore-lambda-setup.md#8-end-to-end-smoke-test)
 has the upload/generate/poll/download smoke test to run after deployment and manual
 route updates.
+
+Uploads now require `fileName` and preserve it exactly. The extension must match
+`contentType`; `.jpg` and `.jpeg` are both preserved. Duplicate names return 409,
+and upload tickets sign `IfNoneMatch: *`; callers must send `If-None-Match: *` on
+PUT. Update the backend and any manually maintained Lambda examples together.

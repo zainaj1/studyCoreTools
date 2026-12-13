@@ -15,6 +15,9 @@
       "source_id": {
         "type": "string"
       },
+      "file_name": {
+        "type": "string"
+      },
       "etag": {
         "type": "string"
       },

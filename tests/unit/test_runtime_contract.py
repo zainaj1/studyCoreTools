@@ -116,3 +116,38 @@ def test_pdf_renderer_rejects_visual_outside_snapshot(guide):
     with pytest.raises(ToolError):
         generate_pdf(request, deps.authorizer.authorize(JOB, USER), deps)
     deps.storage.write_binary.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "name,content_type",
+    [
+        ("Lecture 1 (notes).txt", "text/plain"),
+        ("Lecture 1 (slides).PDF", "application/pdf"),
+        ("Diagram.jpeg", "image/jpeg"),
+    ],
+)
+def test_original_filenames_survive_discovery_and_reads(name, content_type):
+    deps = dependencies()
+    key = PREFIX + "inputs/" + name
+    deps.storage.list_keys.return_value = [key]
+    deps.storage.metadata.return_value = ObjectMetadata(content_type, 5, "etag", "version")
+    deps.storage.read_binary.return_value = b"notes"
+    job = deps.authorizer.authorize(JOB, USER)
+    source = list_inputs(JobRequest(job_id=JOB, user_id=USER), job, deps).items[0]
+    assert source.file_name == name
+    args = dict(
+        job_id=JOB,
+        user_id=USER,
+        source_id=source.source_id,
+        file_name=name,
+        etag="etag",
+        version_id="version",
+    )
+    if content_type == "text/plain":
+        result = read_notes(NotesRequest(**args), job, deps)
+    else:
+        deps.storage.source_url.return_value = "https://test-bucket.s3.amazonaws.com/file"
+        result = read_slide(SlideRequest(**args), job, deps)
+    assert result.artifact_key == key
+    with pytest.raises(ValueError):
+        read_notes(NotesRequest(**{**args, "file_name": "different.txt"}), job, deps)

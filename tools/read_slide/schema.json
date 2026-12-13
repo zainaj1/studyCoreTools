@@ -16,6 +16,9 @@
         "type": "string",
         "description": "Slide ID without extension, for example slide-01"
       },
+      "file_name": {
+        "type": "string"
+      },
       "etag": {
         "type": "string"
       },

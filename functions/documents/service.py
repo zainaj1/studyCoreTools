@@ -4,7 +4,6 @@ import os
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Literal
-from uuid import uuid4
 
 import boto3
 from botocore.config import Config
@@ -25,6 +24,7 @@ CONTENT_TYPES = {
 class DocumentRequest(JobIdentity):
     action: Literal["createPath", "list", "upload", "download", "delete"]
     content_type: str | None = Field(default=None, alias="contentType")
+    file_name: str | None = Field(default=None, alias="fileName")
     object_key: str | None = Field(default=None, alias="objectKey")
 
 
@@ -73,7 +73,18 @@ def execute(event: dict, deps: Dependencies | None = None) -> tuple[int, dict]:
         extension = CONTENT_TYPES.get(request.content_type)
         if extension is None:
             raise APIError(400, "Unsupported content type")
-        key = job.prefix + "inputs/" + str(uuid4()) + extension
+        name = request.file_name
+        try:
+            validate_relative_key("inputs/" + (name or ""), "inputs")
+        except ValueError as exc:
+            raise APIError(400, "Invalid filename") from exc
+        allowed = {extension} | ({".jpeg"} if extension == ".jpg" else set())
+        if "." + name.rsplit(".", 1)[-1].lower() not in allowed:
+            raise APIError(400, "Filename extension does not match content type")
+        key = job.prefix + "inputs/" + name
+        existing = deps.s3.list_objects_v2(Bucket=deps.bucket, Prefix=key, MaxKeys=1)
+        if any(item["Key"] == key for item in existing.get("Contents", [])):
+            raise APIError(409, "A file with this name already exists in this job")
         return 200, transfer_ticket(deps, "upload", key, request.content_type)
     key = validate_transfer_key(request, job, deps)
     return 200, transfer_ticket(deps, request.action, key)
@@ -152,6 +163,8 @@ def transfer_ticket(
     params = {"Bucket": deps.bucket, "Key": key}
     if content_type:
         params["ContentType"] = content_type
+    if action == "upload":
+        params["IfNoneMatch"] = "*"
     method = {"upload": "put_object", "download": "get_object", "delete": "delete_object"}[action]
     url = deps.s3.generate_presigned_url(method, Params=params, ExpiresIn=EXPIRES_IN)
     return {f"{action}Url": url, "objectKey": key, "expiresIn": EXPIRES_IN}

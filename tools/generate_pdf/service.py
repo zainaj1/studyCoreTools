@@ -21,6 +21,9 @@ def execute(request: PdfRequest, job: AuthorizedJob, deps: Dependencies) -> PdfR
             "invalid_content", "Stored artifact does not match the study guide schema"
         ) from exc
 
+    if deps.settings.auth_mode == "runtime" and any(s.visuals for s in guide.sections):
+        raise ToolError("invalid_content", "Use generated diagrams, not uploaded slide images")
+
     def load_visual(reference: VisualReference) -> bytes:
         key = keys.visual(reference)
         version = {}

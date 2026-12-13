@@ -17,6 +17,13 @@ class JobKeys:
     def __init__(self, job: AuthorizedJob):
         self.prefix = f"users/{job.user_id}/jobs/{job.job_id}/"
 
+    def input_file(self, file_name: str, source_id: str) -> str:
+        from shared.source_names import source_id_for
+
+        if source_id_for(file_name) != source_id:
+            raise ValueError("Filename does not match source ID")
+        return self.prefix + "inputs/" + file_name
+
     def notes(self, source_id: str = "notes") -> str:
         TypeAdapter(Identifier).validate_python(source_id)
         return self.prefix + f"inputs/{source_id}.txt"

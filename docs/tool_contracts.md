@@ -27,3 +27,17 @@ The `single_user_dev` fixture workflow still permits legacy `notes.txt` and
 metadata-only slide reads. It is not the hosted multi-user configuration.
 See [manual generation deployment](../../studyCoreBackend/docs/agentcore-lambda-setup.md)
 for all environment settings, target names, IAM policies and limits.
+
+### Original source filenames and generated diagrams
+
+`list_inputs` returns the unchanged `file_name` and a stable UUID `source_id`.
+For human-readable names the ID is UUIDv5 of the exact filename; legacy UUID stems
+retain their ID. `read_notes` and `read_slide` accept `file_name` with the discovered
+source ID, ETag and version. The filename is validated within the bound job and
+must match that ID. Extension checks are case-insensitive.
+
+Sections support `diagrams`: bounded flowchart nodes/edges or bar/line values,
+with captions and provenance. The deterministic renderer draws PDF vectors;
+no model-generated code is executed. Runtime mode rejects `visuals` on save and
+render so uploaded slides cannot be pasted into guides. Fixture mode retains the
+legacy image renderer for existing local examples.

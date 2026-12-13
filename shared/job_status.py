@@ -44,7 +44,7 @@ def validate_relative_key(value: str, category: str) -> str:
         raise ValueError("Invalid object key")
     parts = value.split("/")[1:]
     if not parts or any(
-        not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_. -]{0,127}", part) or part.endswith((".", " "))
+        not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_. ()-]{0,127}", part) or part.endswith((".", " "))
         for part in parts
     ):
         raise ValueError("Invalid object key")

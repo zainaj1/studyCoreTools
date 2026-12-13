@@ -5,7 +5,14 @@ from shared.models import NotesRequest, NotesResponse
 
 
 def execute(request: NotesRequest, job: AuthorizedJob, deps: Dependencies) -> NotesResponse:
-    key = JobKeys(job).notes(getattr(request, "source_id", "notes"))
+    keys = JobKeys(job)
+    key = (
+        keys.input_file(request.file_name, request.source_id)
+        if getattr(request, "file_name", "")
+        else keys.notes(getattr(request, "source_id", "notes"))
+    )
+    if not key.lower().endswith(".txt"):
+        raise ValueError("Expected text notes")
     etag = getattr(request, "etag", "")
     if deps.settings.auth_mode == "runtime" and not etag:
         from shared.exceptions import ToolError

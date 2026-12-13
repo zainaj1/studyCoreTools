@@ -7,10 +7,16 @@ from shared.models import SlideRequest, SlideResponse, SourceTransferResponse
 
 def execute(request: SlideRequest, job: AuthorizedJob, deps: Dependencies) -> SlideResponse:
     keys = JobKeys(job)
-    candidates = set(keys.source_candidates(request.source_id))
+    candidates = (
+        {keys.input_file(request.file_name, request.source_id)}
+        if request.file_name
+        else set(keys.source_candidates(request.source_id))
+    )
     matches = [
         key
-        for key in deps.storage.list_keys(keys.slide_prefix(request.source_id))
+        for key in deps.storage.list_keys(
+            next(iter(candidates)) if request.file_name else keys.slide_prefix(request.source_id)
+        )
         if key in candidates
     ]
     if not matches:
@@ -23,7 +29,9 @@ def execute(request: SlideRequest, job: AuthorizedJob, deps: Dependencies) -> Sl
         if request.version_id
         else deps.storage.metadata(key)
     )
-    expected_type = {**IMAGE_CONTENT_TYPES, "pdf": "application/pdf"}[key.rsplit(".", 1)[-1]]
+    expected_type = {**IMAGE_CONTENT_TYPES, "pdf": "application/pdf"}[
+        key.rsplit(".", 1)[-1].lower()
+    ]
     if metadata.content_type != expected_type:
         raise ToolError("invalid_content", "Slide content type does not match its extension")
     if not 0 < metadata.size_bytes <= deps.settings.max_image_bytes:

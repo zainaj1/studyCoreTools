@@ -1,6 +1,7 @@
 from shared.exceptions import ToolError
 from shared.key_resolver import JobKeys
 from shared.models import InputListResponse, InputSource
+from shared.source_names import source_id_for
 
 TYPES = {
     "txt": "text/plain",
@@ -18,7 +19,8 @@ def execute(request, job, deps):
         if key == prefix:
             continue
         name = key.removeprefix(prefix)
-        source, separator, extension = name.rpartition(".")
+        _, separator, extension = name.rpartition(".")
+        extension = extension.lower()
         if not separator or extension not in TYPES or "/" in name:
             raise ToolError("invalid_content", "Unsupported input object")
         metadata = deps.storage.metadata(key)
@@ -33,7 +35,7 @@ def execute(request, job, deps):
             raise ToolError("storage_error", "Input has no ETag")
         items.append(
             InputSource(
-                source_id=source,
+                source_id=source_id_for(name),
                 file_name=name,
                 content_type=metadata.content_type,
                 size_bytes=metadata.size_bytes,

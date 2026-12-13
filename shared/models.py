@@ -5,6 +5,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, model_validator
 
+from shared.diagrams import Diagram
+
 Identifier = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")]
 Text = Annotated[str, StringConstraints(min_length=1, max_length=10000)]
 
@@ -28,6 +30,7 @@ class JobRequest(Contract):
 
 class NotesRequest(JobRequest):
     source_id: Identifier = "notes"
+    file_name: str = ""
     etag: str = ""
     version_id: str = ""
 
@@ -77,6 +80,7 @@ class Section(Contract):
     examples: list[Text] = Field(default_factory=list, max_length=50)
     tables: list[GuideTable] = Field(default_factory=list, max_length=10)
     summary: str = Field(default="", max_length=10000)
+    diagrams: list[Diagram] = Field(default_factory=list, max_length=5)
     visuals: list[VisualReference] = Field(default_factory=list, max_length=5)
 
 
@@ -89,7 +93,7 @@ class StudyGuide(Contract):
 
     @model_validator(mode="after")
     def bounded_visual_count(self):
-        if sum(len(section.visuals) for section in self.sections) > 20:
+        if sum(len(section.visuals) + len(section.diagrams) for section in self.sections) > 20:
             raise ValueError("A study guide may contain at most 20 visual references")
         return self
 

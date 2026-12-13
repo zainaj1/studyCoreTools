@@ -104,7 +104,9 @@ def test_initialization_and_document_tickets(services):
     assert {item["directory"] for item in paths} == {"inputs/", "intermediate/", "outputs/"}
     assert all(item["requiredHeaders"] == {"Content-Length": "0"} for item in paths)
     assert STATUS_KEY not in s3.objects
-    upload = document_handler(event("upload", contentType="text/plain"), None)
+    upload = document_handler(
+        event("upload", contentType="text/plain", fileName="Lecture 1 (notes).txt"), None
+    )
     key = json.loads(upload["body"])["objectKey"]
     assert key.startswith(PREFIX + "inputs/") and key.endswith(".txt")
     assert s3.signed[-1][1]["ContentType"] == "text/plain"
@@ -130,7 +132,12 @@ def test_acceptance_duplicate_polling_and_completed_download(services):
     assert invoke_handler(event(), None)["statusCode"] == 202
     agentcore.invoke_agent_runtime.assert_called_once()
     assert json.loads(document_handler(status_event(), None)["body"])["status"] == "PROCESSING"
-    assert document_handler(event("upload", contentType="text/plain"), None)["statusCode"] == 409
+    assert (
+        document_handler(
+            event("upload", contentType="text/plain", fileName="Lecture 1 (notes).txt"), None
+        )["statusCode"]
+        == 409
+    )
     assert document_handler(event("delete", objectKey=INPUT_KEY), None)["statusCode"] == 409
     assert document_handler(event("download", objectKey=OUTPUT_KEY), None)["statusCode"] == 409
     s3.status("COMPLETED", artifacts=["outputs/study-guide.pdf"])
@@ -221,7 +228,12 @@ def test_access_denied_does_not_look_like_missing_status(services, monkeypatch):
         s3, "list_objects_v2", MagicMock(side_effect=aws_error("AccessDenied", 403))
     )
     assert invoke_handler(event(), None)["statusCode"] == 502
-    assert document_handler(event("upload", contentType="text/plain"), None)["statusCode"] == 502
+    assert (
+        document_handler(
+            event("upload", contentType="text/plain", fileName="Lecture 1 (notes).txt"), None
+        )["statusCode"]
+        == 502
+    )
     agentcore.invoke_agent_runtime.assert_not_called()
     assert not s3.signed
 
@@ -262,3 +274,27 @@ def test_session_identity_includes_user(services):
         call.kwargs["runtimeSessionId"] for call in agentcore.invoke_agent_runtime.call_args_list
     ]
     assert sessions[0] != sessions[1]
+
+
+@pytest.mark.parametrize("name", ["Lecture 1 (notes).txt", "Uppercase.TXT"])
+def test_upload_preserves_name_and_prevents_overwrite(services, name):
+    s3, _ = services
+    result = document_handler(event("upload", contentType="text/plain", fileName=name), None)
+    assert result["statusCode"] == 200
+    key = json.loads(result["body"])["objectKey"]
+    assert key == PREFIX + "inputs/" + name
+    assert s3.signed[-1][1]["IfNoneMatch"] == "*"
+    s3.objects[key] = b"original"
+    duplicate = document_handler(event("upload", contentType="text/plain", fileName=name), None)
+    assert duplicate["statusCode"] == 409
+    assert s3.objects[key] == b"original"
+
+
+@pytest.mark.parametrize("name", [None, "../notes.txt", "nested/notes.txt", "notes.pdf", ""])
+def test_upload_rejects_missing_unsafe_or_mismatched_name(services, name):
+    assert (
+        document_handler(event("upload", contentType="text/plain", fileName=name), None)[
+            "statusCode"
+        ]
+        == 400
+    )

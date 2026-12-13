@@ -23,6 +23,7 @@ from reportlab.platypus import (
 
 from shared.exceptions import ToolError, too_large
 from shared.models import StudyGuide, VisualReference
+from tools.generate_pdf.diagrams import render_diagram
 
 PAGE_WIDTH = 612
 PAGE_HEIGHT = 792
@@ -125,6 +126,19 @@ def render_pdf(
                 )
             )
             story.extend([rendered_table, Spacer(1, 12)])
+        for diagram in section.diagrams:
+            story.append(
+                KeepTogether(
+                    [
+                        paragraph(diagram.title, "Heading3"),
+                        render_diagram(diagram),
+                        paragraph(
+                            diagram.caption + " Sources: " + ", ".join(diagram.source_ids),
+                            "Caption",
+                        ),
+                    ]
+                )
+            )
         for reference in section.visuals:
             image = render_image(load_visual(reference), reference)
             story.append(KeepTogether([image, paragraph(reference.caption, "Caption")]))
