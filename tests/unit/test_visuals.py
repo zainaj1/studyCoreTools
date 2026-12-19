@@ -206,3 +206,12 @@ def test_palette_text_is_readable_on_its_fill():
 
 def test_box_height_grows_with_wrapped_text():
     assert box_height(100, "a much longer label than fits") > box_height(100, "short")
+
+
+def test_long_words_make_rows_shorter_instead_of_losing_the_drawing():
+    labels = ["Dilute side", "Semipermeable membrane", "Electronmicroscopically"]
+    steps = [
+        {"label": x, "sublabel": "Many solute particles", "arrow": "Water moves"} for x in labels
+    ]
+    spec = TypeAdapter(VisualSpec).validate_python({"kind": "process_flow", "steps": steps})
+    assert "Semipermeable" in render_visual(spec)

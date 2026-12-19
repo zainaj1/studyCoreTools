@@ -187,7 +187,7 @@
         "title": {
           "anyOf": [
             {
-              "maxLength": 40,
+              "maxLength": 60,
               "minLength": 1,
               "type": "string"
             },
@@ -281,6 +281,33 @@
       "title": "CitedText",
       "type": "object"
     },
+    "Closing": {
+      "additionalProperties": false,
+      "description": "Opening or closing text: up to about three sentences.",
+      "properties": {
+        "text": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "pattern": "^[cw][0-9]{1,3}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Claims",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "claims"
+      ],
+      "title": "Closing",
+      "type": "object"
+    },
     "Comparison": {
       "additionalProperties": false,
       "description": "Two things side by side, and what they share.",
@@ -347,6 +374,7 @@
     },
     "ComparisonTable": {
       "additionalProperties": false,
+      "description": "`columns` names the cells only. The row labels have no column heading.",
       "properties": {
         "type": {
           "const": "comparison_table",
@@ -589,7 +617,7 @@
         "sublabel": {
           "anyOf": [
             {
-              "maxLength": 40,
+              "maxLength": 70,
               "minLength": 1,
               "type": "string"
             },
@@ -616,7 +644,7 @@
         "arrow": {
           "anyOf": [
             {
-              "maxLength": 20,
+              "maxLength": 30,
               "minLength": 1,
               "type": "string"
             },
@@ -1617,10 +1645,10 @@
       "type": "string"
     },
     "tldr": {
-      "$ref": "#/$defs/CitedText"
+      "$ref": "#/$defs/Closing"
     },
     "summary": {
-      "$ref": "#/$defs/CitedText"
+      "$ref": "#/$defs/Closing"
     },
     "self_quiz": {
       "items": {
