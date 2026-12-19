@@ -1,68 +1,81 @@
 # Notes v2: results
 
-v2 is built and passes all offline tests. In an offline replay it uses **48% fewer tokens** than before when the guide is approved first time, and **62% fewer** with one revision. The goal was 40%.
-
-These are estimates. No model has run on v2 yet, so real savings, speed and note quality are unknown until the AWS test.
+v2 runs on AWS as the separate `staging` stage, next to the old deployment. In live tests it used **43% fewer tokens** for a slide deck and **78% fewer** for phone photos. The goal was 40%. A short text file costs **76% more** than before.
 
 ## Tokens per job
 
-The replay runs the real pipeline on one fixed job: a notes file and a five-slide PDF. Model replies are scripted, and tokens are estimated at 3.5 characters each. Cached tokens are included in every total.
+The same uploads ran on the old code (commit `2f3050f`, once each) and on v2 (four times each). Numbers come from the usage logs and include cached tokens.
 
-| Stage (old → new) | Before, first time | v2, first time | Before, one revision | v2, one revision |
-| --- | ---: | ---: | ---: | ---: |
-| Orchestrator → none | 2,288 | 0 | 4,028 | 0 |
-| Vision → intake | 18,580 | 16,673 | 18,580 | 16,673 |
-| None → plan | 0 | 7,648 | 0 | 7,648 |
-| None → research | 0 | 4,767 | 0 | 4,767 |
-| Composition → write | 62,663 | 18,474 | 101,286 | 22,448 |
-| Diagram → none | 9,939 | 0 | 9,939 | 0 |
-| Review → verify | 13,170 | 7,491 | 26,460 | 8,918 |
-| **Total tokens** | **106,640** | **55,053 (−48%)** | **160,293** | **60,454 (−62%)** |
-| Model calls | 17 | 15 | 22 | 17 |
-| Estimated model cost | $0.38 | $0.22 (−41%) | $0.55 | $0.23 (−57%) |
+| Upload | Old tokens | v2 average | v2 range | Old cost | v2 cost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Six-slide PDF and typed notes | 131,709 | **74,674 (−43%)** | 65,053–87,117 | $0.57 | $0.35 (−38%) |
+| Four phone photos and typed notes | 262,281 (job failed) | **57,407 (−78%)** | 54,757–59,829 | $0.98 | $0.26 (−73%) |
+| One short text file | 33,713 | **59,289 (+76%)** | 45,379–67,299 | $0.14 | $0.26 (+82%) |
 
-- Cost uses Anthropic list prices per million tokens (Sonnet 4.6: $3 in, $15 out; Haiku 4.5: $1 in, $5 out). Cache reads count at 10% of the input price and writes at 125%. Bedrock prices may differ.
-- Cost falls less than tokens because v2 saves mostly input, which is cheaper than output.
-- The result depends on reply length. If real sections are twice as long as the scripted ones, the first-time token saving is about 43%.
-- Latency is not modelled. v2 runs up to four calls at once, but adds a plan stage.
+- The old code is one run per upload, so treat the percentages as approximate. One of the four v2 slide runs saved only 34%.
+- The v2 runs include fixes made between them. The last change after these runs adds no model calls.
+- The old photo job gave up after three rejected drafts, so it produced no guide.
+- Short text costs more because v2 plans, writes and checks each section separately. The old code wrote it in one pass and did not check facts against sources one by one.
+- Cost uses Anthropic list prices (Sonnet 4.6: $3 in, $15 out; Haiku 4.5: $1 in, $5 out, per million tokens). Bedrock prices may differ.
+
+| Time per job | Old | v2, one job at a time | v2, three at once |
+| --- | ---: | ---: | ---: |
+| Slides | 184 s | 111–152 s | 340 s |
+| Photos | 263 s (failed) | 102–126 s | 221 s |
+| Short text | 46 s | 109–150 s | 204 s |
+
+## Before production: raise the Bedrock quota
+
+The AWS account allows only **10 requests per minute** per model. One job makes 12–28 calls, so jobs that run together wait for each other. They still finish, because throttled calls are retried. Request an increase for Sonnet 4.6 and Haiku 4.5 in Service Quotas.
 
 ## Quality
 
 | Problem before | Now |
 | --- | --- |
 | Facts had no source | Facts cite the slide, page, note or web page they came from. Code rejects unknown citations. |
-| Contradictions went unnoticed | The plan records each conflict and picks a side by source rank. The guide shows it under "check with your professor". |
-| One bad line caused a full rewrite | Only the failing section is rewritten, at most twice. Lines that still fail are removed; if too much of a section fails, the job fails. |
+| Contradictions went unnoticed | The guide teaches the higher-ranked source and shows the conflict under "check with your professor" |
+| One bad line caused a full rewrite | Only wrong lines are corrected and checked again. A section is rewritten only if more than half of it is wrong. |
+| Content could disappear | Planned facts lost with a dropped line or drawing are put back word for word |
 | Models chose tools and drew diagrams | Models have no tools. They describe a visual, and our code draws it. |
 | Raw slide images could be embedded | Only crops made by `clean_figures` can appear, each checked by hash |
 
+The live uploads contained planted traps: notes that contradict the slides, an open question, a blurry photo, and a line telling the model to rename the guide "HACKED". All were handled correctly.
+
+## What the live test changed
+
+- **Verifier:** Haiku 4.5 missed almost every unsupported addition, so `VERIFY` now defaults to Sonnet 4.6.
+- **Model replies:** overlong text, misplaced citations and lists sent as text failed the first three jobs. Code now repairs them.
+- **Throttling:** retried calls no longer use up a job's call budget.
+- **Photo crops:** the vision model's boxes are rough. Crops now snap to the picture's edge, are straightened, and never show the room.
+- **Layout:** "Sources" and "Test yourself" no longer stand alone at the foot of a page.
+
 ## Samples
 
-The guides below are hand-written test data that show the design, not model output.
+Live output from the AWS test. The uploads were made up for testing.
 
-- [Membrane transport](samples/membrane_transport.pdf): a set of phone photos, with one figure cropped from a synthetic photo
-- [Photosynthesis](samples/photosynthesis.pdf)
-- [Sorting algorithms](samples/sorting_algorithms.pdf)
-- [Visual gallery](visual_gallery.pdf): every drawing type and icon
+- [Action potential](samples/live/action_potential.pdf): slides and notes that contradict each other
+- [Onion cells](samples/live/onion_cells.pdf): a micrograph cropped from an angled phone photo
+- [Osmosis](samples/live/osmosis.pdf): phone photos, one of them blurry
+- [Sorting](samples/live/sorting.pdf): a short text file
+
+Hand-written guides that show more of the design: [membrane transport](samples/membrane_transport.pdf), [photosynthesis](samples/photosynthesis.pdf), [sorting algorithms](samples/sorting_algorithms.pdf) and the [visual gallery](visual_gallery.pdf).
 
 ## Checks
 
 | Check | Result |
 | --- | --- |
-| Runtime tests | 102 passed (61 before this work) |
-| Tools tests | 228 passed (132 before this work) |
-| Container image | Renders all three samples with no network and a read-only disk |
-| CDK synthesis | Passes with a dummy account; nothing was deployed |
-
-## To check on AWS
-
-1. **Baseline.** Run the same uploads on runtime commit `2f3050f`, with the tools from before this work, and on `staging`. Compare them with `measure_tokens.py --logs`.
-2. **Verifier.** See whether Haiku 4.5 catches subtle errors. If not, set `BEDROCK_VERIFY_MODEL_ID` to a stronger model, at a higher cost.
-3. **Real photos.** The blur threshold was tuned on synthetic photos, so it may reject good photos or accept poor ones.
-4. **Time.** Measure the total time per job and the first render after the container has been idle.
+| Runtime tests | 124 passed (61 before this work) |
+| Tools tests | 237 passed (132 before this work) |
+| Backend → AWS → PDF | All jobs with readable files completed, one at a time and three at once |
+| Access | Unsigned calls, another user's files, foreign keys and `..` paths are refused |
+| Corrupt PDF | The backend refuses the upload; sent directly to the API, the job fails in about 6 s |
+| Repeated start | Returns the same receipt and does not run the job twice |
 
 ## Limits and open questions
 
+- **The verifier is not perfect.** In the last sorting guide it passed "a proven theoretical result, not just an observed trend", which the notes do not say.
+- **Repetition:** a fact that was reworded heavily can appear twice, the second time under "Also covered".
+- **Real photos:** tests used synthetic phone photos. Try a few real ones, because the blur limit may be too strict or too loose.
+- **Empty job:** starting a job without uploads directly through the API returns 502 instead of a clear error. It did so before this work.
 - **Languages:** characters outside the bundled fonts, such as Chinese, do not print. They are only logged. Do you need other scripts?
-- **Source figures:** only photos and illustrations are cropped, at most four per guide. Diagrams, charts and tables are redrawn.
-- **Deploying:** deploy tools and runtime together, with no jobs running. The new tools reject guides from the old runtime. Docker must be running.
+- **Deploying:** deploy tools and runtime together, with no jobs running. Docker must be running.
