@@ -1,11 +1,11 @@
 # Notes v2: plan
 
-Status: approved on 2026-12-19. All phases are built and merged into `staging`; nothing is deployed or pushed. Results are in [RESULTS.md](RESULTS.md). Next is the AWS test of `staging`.
+Status: approved on 2026-12-19. All phases are built, merged into `staging`, deployed to AWS as the `staging` stage and tested there. Nothing is pushed or merged to `master`/`main`. Results are in [RESULTS.md](RESULTS.md).
 
 ## Decisions
 
 - The plan, the container image and the [deviations](#deviations-from-the-brief) are approved.
-- The live baseline waits for the AWS test at the end. To measure savings, run one job on the Phase 0 commit (`2f3050f` in `studyCoreRuntime`) and the same job on `staging`. Until then, all savings are estimates.
+- The live baseline was measured on commit `2f3050f` during the AWS test; see [RESULTS.md](RESULTS.md).
 - The phases were built in the order 0–4, 5a (schema), 6, 8, 5b (writer), 7, 9, so the writer could target a finished schema, visual library and renderer.
 
 ## Branches and release
@@ -78,7 +78,7 @@ Plain Python calls each stage. Every stage has Pydantic input and output and sav
 | Research | 0 or 1, after ≤4 searches run by code | `RESEARCH`, Haiku 4.5 |
 | Figures | 0; the `clean_figures` tool is plain code | none |
 | Write | 1 per section, plus 1 for TL;DR, summary and quiz | `WRITE`, Sonnet 4.6 |
-| Verify | 1 per section, plus 1 for TL;DR, summary and quiz | `VERIFY`, Haiku 4.5 |
+| Verify | 1 per section, plus 1 for TL;DR, summary and quiz | `VERIFY`, Sonnet 4.6 (Haiku 4.5 missed most errors in the live test) |
 
 Old settings still work: `VISION` is read as `INTAKE`, `COMPOSITION` as `WRITE`, `REVIEW` as `VERIFY`. `ORCHESTRATOR` and `DIAGRAM` are ignored with a warning. `BEDROCK_MODEL_ID` still applies to every role.
 
