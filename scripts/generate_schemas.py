@@ -18,6 +18,7 @@ from shared.models import (
     SourceTransferResponse,
     StudyGuide,
 )
+from shared.notes.guide import StudyGuideV2
 
 CONTRACTS = {
     "list_inputs": (JobRequest, InputListResponse, "Discover bounded inputs for the bound job."),
@@ -104,6 +105,9 @@ def main():
         )
     (ROOT / "docs" / "study_guide.schema.json").write_text(
         json.dumps(StudyGuide.model_json_schema(), indent=2) + "\n"
+    )
+    (ROOT / "docs" / "study_guide_v2.schema.json").write_text(
+        json.dumps(StudyGuideV2.model_json_schema(), indent=2) + "\n"
     )
 
 
