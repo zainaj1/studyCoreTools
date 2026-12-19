@@ -1,0 +1,509 @@
+{
+  "schema_version": "2.0",
+  "title": "Sorting algorithms",
+  "subtitle": "Merge sort, quicksort, and how to compare them",
+  "course": "CS 201 · Week 5",
+  "date": "Sep 28, 2026",
+  "tldr": {
+    "text": "**Merge sort** always takes O(n log n) time but needs extra memory. **Quicksort** is usually faster in place, but a bad pivot makes it O(n^{2}).",
+    "claims": [
+      "c3",
+      "c5",
+      "c7"
+    ]
+  },
+  "sections": [
+    {
+      "id": "sec1",
+      "title": "What sorting costs",
+      "icon": "clock",
+      "summary": "Count comparisons as the input grows.",
+      "cue_questions": [
+        "Why ignore constant factors?",
+        "What does stable mean?"
+      ],
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            {
+              "kind": "fact",
+              "text": "Cost is counted in comparisons as a function of n",
+              "claims": [
+                "c1"
+              ]
+            },
+            {
+              "kind": "fact",
+              "text": "Simple sorts such as insertion sort take O(n^{2}) time",
+              "claims": [
+                "c1"
+              ]
+            },
+            {
+              "kind": "result",
+              "text": "Doubling n makes a quadratic sort about four times slower",
+              "claims": [
+                "c1"
+              ]
+            },
+            {
+              "kind": "fact",
+              "text": "No comparison sort can beat O(n log n) in the worst case",
+              "claims": [
+                "c2"
+              ]
+            },
+            {
+              "kind": "exam",
+              "text": "Expect a question that asks you to rank growth rates",
+              "claims": [
+                "c2"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "visual",
+          "caption": "Comparisons needed for random input",
+          "claims": [
+            "c8"
+          ],
+          "spec": {
+            "kind": "line_chart",
+            "y_label": "Comparisons, merge sort",
+            "unit": "thousands",
+            "x_label": "Items (thousands)",
+            "points": [
+              {
+                "label": "1",
+                "value": 8.7
+              },
+              {
+                "label": "2",
+                "value": 19.4
+              },
+              {
+                "label": "4",
+                "value": 42.8
+              },
+              {
+                "label": "8",
+                "value": 93.6
+              }
+            ]
+          }
+        },
+        {
+          "type": "definition",
+          "term": "Stable sort",
+          "definition": "Keeps equal items in their original order.",
+          "claims": [
+            "c4"
+          ],
+          "example": "Sorting by name, then by grade, keeps names in order within a grade."
+        }
+      ]
+    },
+    {
+      "id": "sec2",
+      "title": "Divide and conquer",
+      "icon": "puzzle",
+      "summary": "Split, solve the small parts, combine.",
+      "cue_questions": [
+        "Where does merge sort do its work?",
+        "Where does quicksort do its work?"
+      ],
+      "blocks": [
+        {
+          "type": "visual",
+          "caption": "Merge sort from start to finish",
+          "claims": [
+            "c3"
+          ],
+          "spec": {
+            "kind": "process_flow",
+            "steps": [
+              {
+                "label": "Unsorted list",
+                "role": "input",
+                "arrow": "split"
+              },
+              {
+                "label": "Two halves",
+                "arrow": "sort each"
+              },
+              {
+                "label": "Sorted halves",
+                "arrow": "merge"
+              },
+              {
+                "label": "Sorted list",
+                "role": "output"
+              }
+            ]
+          }
+        },
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "text": "Split the list in half until each part has one item",
+              "claims": [
+                "c3"
+              ]
+            },
+            {
+              "text": "Merge pairs of sorted parts by always taking the smaller first item",
+              "claims": [
+                "c3"
+              ]
+            },
+            {
+              "text": "Repeat until one list is left",
+              "claims": [
+                "c3"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Quicksort"
+        },
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "text": "Pick a **pivot**",
+              "claims": [
+                "c5"
+              ]
+            },
+            {
+              "text": "**Partition**: smaller items left, larger items right",
+              "claims": [
+                "c5"
+              ]
+            },
+            {
+              "text": "Sort each side the same way; no merge is needed",
+              "claims": [
+                "c5"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "text": "Choosing the pivot at random makes the worst case very unlikely.",
+          "claims": [
+            "c6"
+          ]
+        },
+        {
+          "type": "formula",
+          "expression": "T(n) = 2T(n/2) + O(n) → O(n log n)",
+          "claims": [
+            "c3"
+          ],
+          "label": "merge sort recurrence"
+        }
+      ]
+    },
+    {
+      "id": "sec3",
+      "title": "Side by side",
+      "icon": "scale",
+      "summary": "Same average, different guarantees.",
+      "cue_questions": [
+        "When would you avoid quicksort?",
+        "Which one is stable?"
+      ],
+      "blocks": [
+        {
+          "type": "comparison_table",
+          "columns": [
+            "Merge sort",
+            "Quicksort"
+          ],
+          "rows": [
+            {
+              "label": "Average time",
+              "cells": [
+                "O(n log n)",
+                "O(n log n)"
+              ],
+              "claims": [
+                "c3",
+                "c5"
+              ]
+            },
+            {
+              "label": "Worst time",
+              "cells": [
+                "O(n log n)",
+                "O(n^{2})"
+              ],
+              "claims": [
+                "c3",
+                "c7"
+              ]
+            },
+            {
+              "label": "Extra memory",
+              "cells": [
+                "O(n)",
+                "O(log n)"
+              ],
+              "claims": [
+                "c4",
+                "c5"
+              ]
+            },
+            {
+              "label": "Stable",
+              "cells": [
+                "yes",
+                "no"
+              ],
+              "claims": [
+                "c4"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "visual",
+          "caption": "What they share",
+          "claims": [
+            "c3",
+            "c4",
+            "c5"
+          ],
+          "spec": {
+            "kind": "venn",
+            "sets": [
+              {
+                "label": "Merge sort",
+                "items": [
+                  "stable",
+                  "extra array",
+                  "work in merge"
+                ]
+              },
+              {
+                "label": "Quicksort",
+                "items": [
+                  "in place",
+                  "work in split",
+                  "uses a pivot"
+                ]
+              }
+            ],
+            "overlaps": [
+              {
+                "sets": [
+                  0,
+                  1
+                ],
+                "items": [
+                  "recursive",
+                  "divide and conquer",
+                  "O(n log n) on average"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "check_with_prof",
+          "text": "The slide gives quicksort's extra memory as O(1), but the recursion stack needs O(log n). Ask which one the exam expects.",
+          "claims": [
+            "c5",
+            "c9"
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "text": "Already sorted input is the worst case when the first item is the pivot.",
+          "claims": [
+            "c7"
+          ]
+        },
+        {
+          "type": "visual",
+          "caption": "How the ideas connect",
+          "claims": [
+            "c3",
+            "c5",
+            "c6",
+            "c7"
+          ],
+          "spec": {
+            "kind": "concept_map",
+            "nodes": [
+              {
+                "id": "dc",
+                "label": "Divide and conquer"
+              },
+              {
+                "id": "ms",
+                "label": "Merge sort",
+                "role": "input"
+              },
+              {
+                "id": "qs",
+                "label": "Quicksort",
+                "role": "input"
+              },
+              {
+                "id": "pv",
+                "label": "Pivot choice",
+                "role": "energy"
+              },
+              {
+                "id": "wc",
+                "label": "O(n^{2}) worst case",
+                "role": "energy"
+              }
+            ],
+            "edges": [
+              {
+                "source": "dc",
+                "target": "ms",
+                "label": "is used by"
+              },
+              {
+                "source": "dc",
+                "target": "qs",
+                "label": "is used by"
+              },
+              {
+                "source": "qs",
+                "target": "pv",
+                "label": "depends on"
+              },
+              {
+                "source": "pv",
+                "target": "wc",
+                "label": "causes, when unlucky"
+              }
+            ]
+          }
+        },
+        {
+          "type": "takeaways",
+          "items": [
+            {
+              "text": "Need a guarantee or stability? Merge sort.",
+              "claims": [
+                "c3",
+                "c4"
+              ]
+            },
+            {
+              "text": "Need speed in place? Quicksort with a random pivot.",
+              "claims": [
+                "c5",
+                "c6"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "text": "Both algorithms divide the problem and average O(n log n). Merge sort guarantees it and is stable, at the price of memory; quicksort works in place but depends on its pivot.",
+    "claims": [
+      "c3",
+      "c4",
+      "c5",
+      "c7"
+    ]
+  },
+  "self_quiz": [
+    {
+      "question": "What is the worst case of merge sort?",
+      "answer": "O(n log n), the same as its average.",
+      "claims": [
+        "c3"
+      ]
+    },
+    {
+      "question": "Why is quicksort's merge step missing?",
+      "answer": "Partitioning already puts every item on the correct side.",
+      "claims": [
+        "c5"
+      ]
+    },
+    {
+      "question": "Which sort is stable?",
+      "answer": "Merge sort.",
+      "claims": [
+        "c4"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "kind": "slide",
+      "label": "week5-sorting.pdf, p.2"
+    },
+    {
+      "key": "S2",
+      "kind": "slide",
+      "label": "week5-sorting.pdf, p.5"
+    },
+    {
+      "key": "S3",
+      "kind": "slide",
+      "label": "week5-sorting.pdf, p.9"
+    },
+    {
+      "key": "N1",
+      "kind": "notes",
+      "label": "sorting notes.txt"
+    },
+    {
+      "key": "D1",
+      "kind": "document",
+      "label": "lab handout.pdf"
+    }
+  ],
+  "claims_index": {
+    "c1": [
+      "S1"
+    ],
+    "c2": [
+      "S1"
+    ],
+    "c3": [
+      "S2"
+    ],
+    "c4": [
+      "S2",
+      "N1"
+    ],
+    "c5": [
+      "S3"
+    ],
+    "c6": [
+      "N1"
+    ],
+    "c7": [
+      "S3"
+    ],
+    "c8": [
+      "D1"
+    ],
+    "c9": [
+      "S3"
+    ]
+  }
+}

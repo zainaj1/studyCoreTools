@@ -1,4 +1,8 @@
-"""Build Linux/Python 3.12 ZIP assets using wheels, without Docker or AWS calls."""
+"""Prepare Linux/Python 3.12 Lambda assets without AWS calls.
+
+Most functions become ZIP files. The two that draw PDFs and images need system libraries, so
+they share one container image: this writes its build folder, and CDK builds it on deploy.
+"""
 
 import argparse
 import shutil
@@ -13,12 +17,34 @@ TOOL_NAMES = (
     "read_slide",
     "read_artifact",
     "save_artifact",
-    "clean_figures",
-    "generate_pdf",
 )
+IMAGE_TOOL_NAMES = ("clean_figures", "generate_pdf")
+IMAGE = "pdf-image"
 API_FUNCTION_NAMES = ("documents", "invoke_runtime")
-FUNCTION_NAMES = TOOL_NAMES + API_FUNCTION_NAMES
-PDF_FUNCTION_NAMES = ("clean_figures", "generate_pdf")  # Need the larger dependency set.
+FUNCTION_NAMES = TOOL_NAMES + API_FUNCTION_NAMES + (IMAGE,)
+NO_CACHE = shutil.ignore_patterns("__pycache__")
+
+
+def export_requirements(target, *extras):
+    command = ["uv", "export", "--frozen", "--no-dev", "--no-emit-project", "--no-hashes"]
+    for extra in extras:
+        command += ["--extra", extra]
+    subprocess.run(
+        [*command, "--output-file", str(target)], cwd=ROOT, check=True, stdout=subprocess.DEVNULL
+    )
+
+
+def prepare_image(folder):
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir()
+    shutil.copy2(ROOT / "tools" / "generate_pdf" / "Dockerfile", folder)
+    export_requirements(folder / "requirements.txt", "pdf")
+    shutil.copytree(ROOT / "shared", folder / "shared", ignore=NO_CACHE)
+    (folder / "tools").mkdir()
+    shutil.copy2(ROOT / "tools" / "__init__.py", folder / "tools")
+    for name in IMAGE_TOOL_NAMES:
+        shutil.copytree(ROOT / "tools" / name, folder / "tools" / name, ignore=NO_CACHE)
+    print(f"Prepared build/{IMAGE}/")
 
 
 def main():
@@ -34,61 +60,43 @@ def main():
     selected = (args.function,) if args.function else FUNCTION_NAMES
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
+    if IMAGE in selected:
+        prepare_image(build / IMAGE)
+    names = [name for name in selected if name != IMAGE]
+    if not names:
+        return
     with tempfile.TemporaryDirectory(prefix="package-", dir=build) as temp:
         temporary = Path(temp)
-        for extra in ("base", "pdf"):
-            group = [name for name in selected if (name in PDF_FUNCTION_NAMES) == (extra == "pdf")]
-            if not group:
-                continue
-            requirements = temporary / f"{extra}.txt"
-            command = [
+        requirements, dependencies = temporary / "requirements.txt", temporary / "dependencies"
+        export_requirements(requirements)
+        subprocess.run(
+            [
                 "uv",
-                "export",
-                "--frozen",
-                "--no-dev",
-                "--no-emit-project",
-                "--no-hashes",
-                "--output-file",
+                "pip",
+                "install",
+                "--python-version",
+                "3.12",
+                "--python-platform",
+                "x86_64-manylinux_2_28",
+                "--only-binary",
+                ":all:",
+                "--target",
+                str(dependencies),
+                "--requirements",
                 str(requirements),
-            ]
-            if extra == "pdf":
-                command.extend(["--extra", "pdf"])
-            subprocess.run(command, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
-            dependencies = temporary / extra
-            subprocess.run(
-                [
-                    "uv",
-                    "pip",
-                    "install",
-                    "--python-version",
-                    "3.12",
-                    "--python-platform",
-                    "x86_64-manylinux_2_28",
-                    "--only-binary",
-                    ":all:",
-                    "--target",
-                    str(dependencies),
-                    "--requirements",
-                    str(requirements),
-                ],
-                check=True,
-            )
-            for name in group:
-                asset = temporary / name
-                shutil.copytree(dependencies, asset)
-                shutil.copytree(
-                    ROOT / "shared", asset / "shared", ignore=shutil.ignore_patterns("__pycache__")
-                )
-                package = "functions" if name in API_FUNCTION_NAMES else "tools"
-                (asset / package).mkdir()
-                shutil.copy2(ROOT / package / "__init__.py", asset / package / "__init__.py")
-                shutil.copytree(
-                    ROOT / package / name,
-                    asset / package / name,
-                    ignore=shutil.ignore_patterns("__pycache__"),
-                )
-                shutil.make_archive(str(build / name), "zip", asset)
-                print(f"Built build/{name}.zip")
+            ],
+            check=True,
+        )
+        for name in names:
+            asset = temporary / name
+            shutil.copytree(dependencies, asset)
+            shutil.copytree(ROOT / "shared", asset / "shared", ignore=NO_CACHE)
+            package = "functions" if name in API_FUNCTION_NAMES else "tools"
+            (asset / package).mkdir()
+            shutil.copy2(ROOT / package / "__init__.py", asset / package / "__init__.py")
+            shutil.copytree(ROOT / package / name, asset / package / name, ignore=NO_CACHE)
+            shutil.make_archive(str(build / name), "zip", asset)
+            print(f"Built build/{name}.zip")
 
 
 if __name__ == "__main__":

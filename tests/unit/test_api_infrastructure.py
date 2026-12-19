@@ -8,7 +8,7 @@ from aws_cdk.assertions import Template
 from infrastructure.stacks.api_function_stack import APIFunctionStack
 from infrastructure.stacks.http_api_stack import HttpApiStack
 from scripts.generate_schemas import CONTRACTS
-from scripts.package_lambdas import API_FUNCTION_NAMES, FUNCTION_NAMES, TOOL_NAMES
+from scripts.package_lambdas import API_FUNCTION_NAMES, FUNCTION_NAMES, IMAGE_TOOL_NAMES, TOOL_NAMES
 
 RUNTIME = "arn:aws:bedrock-agentcore:us-east-2:111122223333:runtime/studycore-abc123"
 
@@ -118,9 +118,10 @@ def test_invalid_configuration_cannot_broaden_permissions(tmp_path, settings):
 
 
 def test_api_functions_are_packaged_without_becoming_mcp_tools():
-    assert set(TOOL_NAMES) == set(CONTRACTS)
+    assert {*TOOL_NAMES, *IMAGE_TOOL_NAMES} == set(CONTRACTS)
     assert set(API_FUNCTION_NAMES) == {"documents", "invoke_runtime"}
-    assert len(FUNCTION_NAMES) == 9
+    assert len(TOOL_NAMES) + len(IMAGE_TOOL_NAMES) == len(CONTRACTS)
+    assert len(FUNCTION_NAMES) == len(set(FUNCTION_NAMES)) == 8
     assert not set(API_FUNCTION_NAMES) & set(CONTRACTS)
 
 

@@ -1,0 +1,126 @@
+{#- Every block below comes from a validated StudyGuideV2. Text is escaped, then given the small
+    inline grammar by `rich`. The only markup is what draw(), icon() and figure() return, and those
+    are our own code working from typed specs. -#}
+{%- macro block(b) -%}
+  {%- if b.type == 'subheading' -%}
+    <h3 class="sub">{{ b.text | rich }}</h3>
+
+  {%- elif b.type == 'bullets' -%}
+    <ul class="bullets">
+    {%- for item in b['items'] %}
+      <li class="{{ item.kind }} level-{{ item.level }}">{{ item.text | rich }}{{ item.claims | cite }}</li>
+    {%- endfor %}
+    </ul>
+
+  {%- elif b.type == 'definition' -%}
+    <div class="definition">
+      <span class="dterm">{{ b.term | rich }}</span> — {{ b.definition | rich }}{{ b.claims | cite }}
+      {%- if b.example %}<div class="dex">e.g. {{ b.example | rich }}</div>{% endif %}
+    </div>
+
+  {%- elif b.type == 'callout' -%}
+    <div class="callout {{ b.variant }}">
+      <div class="ctitle">{{ (b.title or callout_titles[b.variant]) | rich }}</div>
+      {{ b.text | rich }}{{ b.claims | cite }}
+    </div>
+
+  {%- elif b.type == 'callout_row' -%}
+    <div class="callout-row">{% for c in b.callouts %}{{ block(c) }}{% endfor %}</div>
+
+  {%- elif b.type == 'comparison_table' -%}
+    <table class="compare">
+      <thead><tr><th></th>{% for c in b.columns %}<th>{{ c | rich }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {%- for row in b.rows %}
+        <tr><th>{{ row.label | rich }}</th>
+        {%- for cell in row.cells %}<td>{{ cell | rich }}{% if loop.last %}{{ row.claims | cite }}{% endif %}</td>{% endfor %}</tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    {%- if b.caption %}<div class="table-caption">{{ b.caption | rich }}</div>{% endif %}
+
+  {%- elif b.type == 'steps' -%}
+    <ol class="steps">{% for s in b.steps %}<li>{{ s.text | rich }}{{ s.claims | cite }}</li>{% endfor %}</ol>
+
+  {%- elif b.type == 'formula' -%}
+    <div class="formula">{{ b.expression | rich }}{{ b.claims | cite }}
+      {%- if b.label %}<span class="flabel">{{ b.label | rich }}</span>{% endif %}</div>
+
+  {%- elif b.type == 'visual' -%}
+    {%- set svg = draw(b.spec) -%}
+    {%- if svg %}
+    <figure class="visual">{{ svg }}<figcaption>{{ b.caption | rich }}{{ b.claims | cite }}</figcaption></figure>
+    {%- endif %}
+
+  {%- elif b.type == 'slide_figure' -%}
+    <figure class="visual {{ b.size }}">
+      <div class="slide-frame"><img src="{{ figure(b.figure_id) }}" alt="{{ b.alt }}"></div>
+      <figcaption>{{ b.caption | rich }}{{ b.claims | cite(b.figure_id.split('.')[0]) }}</figcaption>
+    </figure>
+
+  {%- elif b.type == 'takeaways' -%}
+    <div class="takeaways"><div class="ctitle">Key takeaways</div>
+      <ul>{% for t in b['items'] %}<li>{{ t.text | rich }}{{ t.claims | cite }}</li>{% endfor %}</ul></div>
+  {%- endif -%}
+{%- endmacro -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ guide.title }}</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="templates/note.css">
+</head>
+<body>
+
+<header class="doc-header">
+  <div>
+    <h1 class="doc-title">{{ guide.title | rich }}</h1>
+    <div class="doc-sub">{{ guide.subtitle | rich }}</div>
+  </div>
+  <div class="doc-meta">{{ guide.course or '' }}{% if guide.course and guide.date %}<br>{% endif %}{{ guide.date or '' }}</div>
+</header>
+
+<div class="legend">
+  <span class="chip purple">big ideas</span><span class="chip teal">key terms</span><span class="chip coral">watch out / ask</span>
+  {%- if has_web %}<span class="chip web">added from the web</span>{% endif %}
+  &nbsp;• fact &nbsp;→ result &nbsp;? question &nbsp;★ exam
+</div>
+
+<div class="tldr"><span class="label">TL;DR</span>{{ guide.tldr.text | rich }}{{ guide.tldr.claims | cite }}</div>
+
+{%- for section in guide.sections %}
+<section class="section">
+  <div class="main">
+    <div class="sec-start">
+      <aside class="cue">
+        <div class="cue-label">Ask yourself</div>
+        {%- for question in section.cue_questions %}<p>{{ question | rich }}</p>{% endfor %}
+      </aside>
+      <div class="sec-head">
+        <span class="sec-title"><span class="sec-icon">{{ icon(section.icon) }}</span>{{ loop.index }}. {{ section.title | rich }}</span>
+        <div class="sec-summary">{{ section.summary | rich }}</div>
+      </div>
+      {% for b in section.opening %}{{ block(b) }}{% endfor %}
+    </div>
+    {%- for b in section.blocks %}
+    {{ block(b) }}
+    {%- endfor %}
+  </div>
+</section>
+{%- endfor %}
+
+<div class="summary"><div class="ctitle">Summary</div>{{ guide.summary.text | rich }}{{ guide.summary.claims | cite }}</div>
+
+<section class="quiz">
+  <h2>Test yourself</h2>
+  <ol>{% for item in guide.self_quiz %}<li>{{ item.question | rich }}<div class="answer">{{ item.answer | rich }}{{ item.claims | cite }}</div></li>{% endfor %}</ol>
+</section>
+
+<section class="sources">
+  <h2>Sources</h2>
+  <table>{% for source in guide.sources %}<tr><td>[{{ source.key }}]</td><td>{{ source.label }}</td></tr>{% endfor %}</table>
+</section>
+
+</body>
+</html>

@@ -1,19 +1,32 @@
+"""Render the sample guides offline, for a quick look at the template."""
+
+import json
+from io import BytesIO
 from pathlib import Path
 
-from scripts.sample_data import STUDY_GUIDE, slide_image
-from shared.models import StudyGuide
-from tools.generate_pdf.renderer import render_pdf
+from PIL import Image
+
+from shared.notes.guide import StudyGuideV2
+from shared.notes.visuals.canvas import PAPER
+from tools.generate_pdf.note import render_note
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def placeholder(figure_id):
+    output = BytesIO()
+    Image.new("RGB", (640, 420), PAPER).save(output, "JPEG")
+    return output.getvalue()
 
 
 def main():
-    output = Path("build/sample-study-guide.pdf")
-    output.parent.mkdir(exist_ok=True)
-    output.write_bytes(
-        render_pdf(
-            StudyGuide.model_validate(STUDY_GUIDE), lambda reference: slide_image(1), 10_000_000
-        )
-    )
-    print(output)
+    folder = ROOT / "build" / "samples"
+    folder.mkdir(parents=True, exist_ok=True)
+    for source in sorted((ROOT / "tests" / "fixtures" / "guides").glob("*.json")):
+        guide = StudyGuideV2.model_validate(json.loads(source.read_text()))
+        target = folder / f"{source.stem}.pdf"
+        target.write_bytes(render_note(guide, placeholder))
+        print(target.relative_to(ROOT))
 
 
 if __name__ == "__main__":
