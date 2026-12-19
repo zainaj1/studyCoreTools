@@ -18,6 +18,7 @@ format:
 
 schemas:
 	.venv/bin/python -m scripts.generate_schemas
+	.venv/bin/python -m scripts.sync_shared
 
 package:
 	.venv/bin/python -m scripts.package_lambdas

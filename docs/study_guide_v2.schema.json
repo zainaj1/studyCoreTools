@@ -1,0 +1,1718 @@
+{
+  "$defs": {
+    "BarChart": {
+      "additionalProperties": false,
+      "description": "Measured amounts by category.",
+      "properties": {
+        "points": {
+          "items": {
+            "$ref": "#/$defs/ChartPoint"
+          },
+          "maxItems": 10,
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        },
+        "y_label": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Y Label",
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 16,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "x_label": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "X Label"
+        },
+        "kind": {
+          "const": "bar_chart",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "points",
+        "y_label",
+        "unit",
+        "kind"
+      ],
+      "title": "BarChart",
+      "type": "object"
+    },
+    "Branch": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "maxLength": 28,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "children": {
+          "items": {
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Children",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "Branch",
+      "type": "object"
+    },
+    "Bullet": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "fact",
+            "result",
+            "question",
+            "exam",
+            "example"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "pattern": "^[cw][0-9]{1,3}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Claims",
+          "type": "array"
+        },
+        "level": {
+          "default": 1,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "claims"
+      ],
+      "title": "Bullet",
+      "type": "object"
+    },
+    "Bullets": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "bullets",
+          "title": "Type",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Bullet"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "items"
+      ],
+      "title": "Bullets",
+      "type": "object"
+    },
+    "Callout": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "callout",
+          "title": "Type",
+          "type": "string"
+        },
+        "variant": {
+          "enum": [
+            "tip",
+            "memory",
+            "side_note",
+            "warning",
+            "check_with_prof"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "pattern": "^[cw][0-9]{1,3}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Claims",
+          "type": "array"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        }
+      },
+      "required": [
+        "type",
+        "variant",
+        "text"
+      ],
+      "title": "Callout",
+      "type": "object"
+    },
+    "CalloutRow": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "callout_row",
+          "title": "Type",
+          "type": "string"
+        },
+        "callouts": {
+          "items": {
+            "$ref": "#/$defs/Callout"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "title": "Callouts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "callouts"
+      ],
+      "title": "CalloutRow",
+      "type": "object"
+    },
+    "ChartPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "maxLength": 18,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "maximum": 1000000000000.0,
+          "minimum": -1000000000000.0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "title": "ChartPoint",
+      "type": "object"
+    },
+    "CitedText": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "pattern": "^[cw][0-9]{1,3}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Claims",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "claims"
+      ],
+      "title": "CitedText",
+      "type": "object"
+    },
+    "Comparison": {
+      "additionalProperties": false,
+      "description": "Two things side by side, and what they share.",
+      "properties": {
+        "kind": {
+          "const": "comparison",
+          "title": "Kind",
+          "type": "string"
+        },
+        "left_title": {
+          "maxLength": 30,
+          "minLength": 1,
+          "title": "Left Title",
+          "type": "string"
+        },
+        "left": {
+          "items": {
+            "maxLength": 70,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Left",
+          "type": "array"
+        },
+        "right_title": {
+          "maxLength": 30,
+          "minLength": 1,
+          "title": "Right Title",
+          "type": "string"
+        },
+        "right": {
+          "items": {
+            "maxLength": 70,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Right",
+          "type": "array"
+        },
+        "shared": {
+          "items": {
+            "maxLength": 70,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Shared",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "left_title",
+        "left",
+        "right_title",
+        "right"
+      ],
+      "title": "Comparison",
+      "type": "object"
+    },
+    "ComparisonTable": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "comparison_table",
+          "title": "Type",
+          "type": "string"
+        },
+        "columns": {
+          "items": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 2,
+          "title": "Columns",
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/TableRow"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        }
+      },
+      "required": [
+        "type",
+        "columns",
+        "rows"
+      ],
+      "title": "ComparisonTable",
+      "type": "object"
+    },
+    "ConceptMap": {
+      "additionalProperties": false,
+      "description": "Ideas and how they relate.",
+      "properties": {
+        "kind": {
+          "const": "concept_map",
+          "title": "Kind",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/MapNode"
+          },
+          "maxItems": 8,
+          "minItems": 3,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/MapEdge"
+          },
+          "maxItems": 10,
+          "minItems": 2,
+          "title": "Edges",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "nodes",
+        "edges"
+      ],
+      "title": "ConceptMap",
+      "type": "object"
+    },
+    "Cycle": {
+      "additionalProperties": false,
+      "description": "A loop: the last stage leads back to the first.",
+      "properties": {
+        "kind": {
+          "const": "cycle",
+          "title": "Kind",
+          "type": "string"
+        },
+        "stages": {
+          "items": {
+            "$ref": "#/$defs/CycleStage"
+          },
+          "maxItems": 8,
+          "minItems": 3,
+          "title": "Stages",
+          "type": "array"
+        },
+        "center": {
+          "anyOf": [
+            {
+              "maxLength": 24,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Center"
+        }
+      },
+      "required": [
+        "kind",
+        "stages"
+      ],
+      "title": "Cycle",
+      "type": "object"
+    },
+    "CycleStage": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "role": {
+          "default": "main",
+          "enum": [
+            "main",
+            "input",
+            "output",
+            "energy",
+            "warning",
+            "neutral"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "CycleStage",
+      "type": "object"
+    },
+    "Definition": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "definition",
+          "title": "Type",
+          "type": "string"
+        },
+        "term": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Term",
+          "type": "string"
+        },
+        "definition": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "pattern": "^[cw][0-9]{1,3}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Claims",
+          "type": "array"
+        },
+        "example": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Example"
+        }
+      },
+      "required": [
+        "type",
+        "term",
+        "definition",
+        "claims"
+      ],
+      "title": "Definition",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "maxLength": 18,
+          "minLength": 1,
+          "title": "Date",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 90,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "date",
+        "label"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "FlowStep": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "sublabel": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sublabel"
+        },
+        "role": {
+          "default": "main",
+          "enum": [
+            "main",
+            "input",
+            "output",
+            "energy",
+            "warning",
+            "neutral"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "arrow": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Text on the arrow to the next step",
+          "title": "Arrow"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "FlowStep",
+      "type": "object"
+    },
+    "Formula": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "formula",
+          "title": "Type",
+          "type": "string"
+        },
+        "expression": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Expression",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "pattern": "^[cw][0-9]{1,3}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Claims",
+          "type": "array"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        }
+      },
+      "required": [
+        "type",
+        "expression",
+        "claims"
+      ],
+      "title": "Formula",
+      "type": "object"
+    },
+    "Hierarchy": {
+      "additionalProperties": false,
+      "description": "Types, classes or parts under one heading.",
+      "properties": {
+        "kind": {
+          "const": "hierarchy",
+          "title": "Kind",
+          "type": "string"
+        },
+        "root": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Root",
+          "type": "string"
+        },
+        "branches": {
+          "items": {
+            "$ref": "#/$defs/Branch"
+          },
+          "maxItems": 4,
+          "minItems": 2,
+          "title": "Branches",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "root",
+        "branches"
+      ],
+      "title": "Hierarchy",
+      "type": "object"
+    },
+    "InputOutput": {
+      "additionalProperties": false,
+      "description": "What goes into a process and what comes out.",
+      "properties": {
+        "kind": {
+          "const": "input_output",
+          "title": "Kind",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "maxLength": 24,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "process": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Process",
+          "type": "string"
+        },
+        "outputs": {
+          "items": {
+            "maxLength": 24,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Outputs",
+          "type": "array"
+        },
+        "illustration": {
+          "anyOf": [
+            {
+              "enum": [
+                "atom",
+                "beaker",
+                "book",
+                "cell",
+                "dna",
+                "gear",
+                "globe",
+                "heart",
+                "leaf",
+                "lightbulb",
+                "magnet",
+                "neuron",
+                "person",
+                "server",
+                "sun",
+                "water_drop"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Illustration"
+        }
+      },
+      "required": [
+        "kind",
+        "inputs",
+        "process",
+        "outputs"
+      ],
+      "title": "InputOutput",
+      "type": "object"
+    },
+    "LabeledStructure": {
+      "additionalProperties": false,
+      "description": "Parts of a thing, pointed out on an illustration.",
+      "properties": {
+        "kind": {
+          "const": "labeled_structure",
+          "title": "Kind",
+          "type": "string"
+        },
+        "illustration": {
+          "enum": [
+            "atom",
+            "beaker",
+            "book",
+            "cell",
+            "dna",
+            "gear",
+            "globe",
+            "heart",
+            "leaf",
+            "lightbulb",
+            "magnet",
+            "neuron",
+            "person",
+            "server",
+            "sun",
+            "water_drop"
+          ],
+          "title": "Illustration",
+          "type": "string"
+        },
+        "labels": {
+          "items": {
+            "$ref": "#/$defs/PartLabel"
+          },
+          "maxItems": 5,
+          "minItems": 2,
+          "title": "Labels",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "illustration",
+        "labels"
+      ],
+      "title": "LabeledStructure",
+      "type": "object"
+    },
+    "LineChart": {
+      "additionalProperties": false,
+      "description": "A measured amount as something changes.",
+      "properties": {
+        "points": {
+          "items": {
+            "$ref": "#/$defs/ChartPoint"
+          },
+          "maxItems": 10,
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        },
+        "y_label": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Y Label",
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 16,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "x_label": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "X Label"
+        },
+        "kind": {
+          "const": "line_chart",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "points",
+        "y_label",
+        "unit",
+        "kind"
+      ],
+      "title": "LineChart",
+      "type": "object"
+    },
+    "MapEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+          "title": "Target",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "label"
+      ],
+      "title": "MapEdge",
+      "type": "object"
+    },
+    "MapNode": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,15}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "role": {
+          "default": "main",
+          "enum": [
+            "main",
+            "input",
+            "output",
+            "energy",
+            "warning",
+            "neutral"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "MapNode",
+      "type": "object"
+    },
+    "PartLabel": {
+      "additionalProperties": false,
+      "properties": {
+        "part": {
+          "maxLength": 20,
+          "title": "Part",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "part",
+        "text"
+      ],
+      "title": "PartLabel",
+      "type": "object"
+    },
+    "ProcessFlow": {
+      "additionalProperties": false,
+      "description": "Ordered steps.",
+      "properties": {
+        "kind": {
+          "const": "process_flow",
+          "title": "Kind",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/FlowStep"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "steps"
+      ],
+      "title": "ProcessFlow",
+      "type": "object"
+    },
+    "QuizItem": {
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "answer": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Answer",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "pattern": "^[cw][0-9]{1,3}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Claims",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question",
+        "answer",
+        "claims"
+      ],
+      "title": "QuizItem",
+      "type": "object"
+    },
+    "Section": {
+      "additionalProperties": false,
+      "properties": {
+        "icon": {
+          "enum": [
+            "atom",
+            "battery",
+            "bolt",
+            "book",
+            "brain",
+            "bug",
+            "building",
+            "bulb",
+            "calculator",
+            "calendar",
+            "chart_bar",
+            "chart_line",
+            "clock",
+            "cloud",
+            "code",
+            "coin",
+            "compass",
+            "cpu",
+            "database",
+            "dna",
+            "droplet",
+            "flame",
+            "flask",
+            "gavel",
+            "globe",
+            "heart",
+            "history",
+            "key",
+            "language",
+            "leaf",
+            "link",
+            "list",
+            "lock",
+            "magnet",
+            "map",
+            "math",
+            "microscope",
+            "music",
+            "network",
+            "palette",
+            "puzzle",
+            "recycle",
+            "refresh",
+            "rocket",
+            "scale",
+            "shield",
+            "stack",
+            "star",
+            "sun",
+            "target",
+            "temperature",
+            "tool",
+            "tree",
+            "users",
+            "virus",
+            "wave"
+          ],
+          "title": "Icon",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "cue_questions": {
+          "items": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Cue Questions",
+          "type": "array"
+        },
+        "blocks": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "bullets": "#/$defs/Bullets",
+                "callout": "#/$defs/Callout",
+                "callout_row": "#/$defs/CalloutRow",
+                "comparison_table": "#/$defs/ComparisonTable",
+                "definition": "#/$defs/Definition",
+                "formula": "#/$defs/Formula",
+                "slide_figure": "#/$defs/SlideFigure",
+                "steps": "#/$defs/Steps",
+                "subheading": "#/$defs/Subheading",
+                "takeaways": "#/$defs/Takeaways",
+                "visual": "#/$defs/Visual"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Subheading"
+              },
+              {
+                "$ref": "#/$defs/Bullets"
+              },
+              {
+                "$ref": "#/$defs/Definition"
+              },
+              {
+                "$ref": "#/$defs/Callout"
+              },
+              {
+                "$ref": "#/$defs/CalloutRow"
+              },
+              {
+                "$ref": "#/$defs/ComparisonTable"
+              },
+              {
+                "$ref": "#/$defs/Steps"
+              },
+              {
+                "$ref": "#/$defs/Formula"
+              },
+              {
+                "$ref": "#/$defs/Visual"
+              },
+              {
+                "$ref": "#/$defs/SlideFigure"
+              },
+              {
+                "$ref": "#/$defs/Takeaways"
+              }
+            ]
+          },
+          "maxItems": 14,
+          "minItems": 1,
+          "title": "Blocks",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^sec[0-9]{1,2}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "icon",
+        "summary",
+        "cue_questions",
+        "blocks",
+        "id",
+        "title"
+      ],
+      "title": "Section",
+      "type": "object"
+    },
+    "SlideFigure": {
+      "additionalProperties": false,
+      "description": "A cleaned crop of a source figure that cannot reasonably be redrawn.",
+      "properties": {
+        "type": {
+          "const": "slide_figure",
+          "title": "Type",
+          "type": "string"
+        },
+        "figure_id": {
+          "pattern": "^[SND][0-9]{1,3}\\.[1-8]$",
+          "title": "Figure Id",
+          "type": "string"
+        },
+        "caption": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Caption",
+          "type": "string"
+        },
+        "alt": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Alt",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "pattern": "^[cw][0-9]{1,3}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Claims",
+          "type": "array"
+        },
+        "size": {
+          "default": "half",
+          "enum": [
+            "half",
+            "full"
+          ],
+          "title": "Size",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "figure_id",
+        "caption",
+        "alt",
+        "claims"
+      ],
+      "title": "SlideFigure",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[SNDW][0-9]{1,3}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "slide",
+            "notes",
+            "document",
+            "web"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "label"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "Steps": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "steps",
+          "title": "Type",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/CitedText"
+          },
+          "maxItems": 10,
+          "minItems": 2,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "steps"
+      ],
+      "title": "Steps",
+      "type": "object"
+    },
+    "Subheading": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "subheading",
+          "title": "Type",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "title": "Subheading",
+      "type": "object"
+    },
+    "TableRow": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "maxLength": 60,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "cells": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 2,
+          "title": "Cells",
+          "type": "array"
+        },
+        "claims": {
+          "items": {
+            "pattern": "^[cw][0-9]{1,3}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Claims",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "cells",
+        "claims"
+      ],
+      "title": "TableRow",
+      "type": "object"
+    },
+    "Takeaways": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "takeaways",
+          "title": "Type",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/CitedText"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "items"
+      ],
+      "title": "Takeaways",
+      "type": "object"
+    },
+    "Timeline": {
+      "additionalProperties": false,
+      "description": "Dated events, in order.",
+      "properties": {
+        "kind": {
+          "const": "timeline",
+          "title": "Kind",
+          "type": "string"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/Event"
+          },
+          "maxItems": 8,
+          "minItems": 2,
+          "title": "Events",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "events"
+      ],
+      "title": "Timeline",
+      "type": "object"
+    },
+    "Venn": {
+      "additionalProperties": false,
+      "description": "What two or three sets have in common.",
+      "properties": {
+        "kind": {
+          "const": "venn",
+          "title": "Kind",
+          "type": "string"
+        },
+        "sets": {
+          "items": {
+            "$ref": "#/$defs/VennSet"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Sets",
+          "type": "array"
+        },
+        "overlaps": {
+          "items": {
+            "$ref": "#/$defs/VennOverlap"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Overlaps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "sets",
+        "overlaps"
+      ],
+      "title": "Venn",
+      "type": "object"
+    },
+    "VennOverlap": {
+      "additionalProperties": false,
+      "properties": {
+        "sets": {
+          "description": "Positions of the sets, from 0",
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Sets",
+          "type": "array"
+        },
+        "items": {
+          "items": {
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sets",
+        "items"
+      ],
+      "title": "VennOverlap",
+      "type": "object"
+    },
+    "VennSet": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "maxLength": 24,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "maxLength": 36,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "VennSet",
+      "type": "object"
+    },
+    "Visual": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "visual",
+          "title": "Type",
+          "type": "string"
+        },
+        "spec": {
+          "discriminator": {
+            "mapping": {
+              "bar_chart": "#/$defs/BarChart",
+              "comparison": "#/$defs/Comparison",
+              "concept_map": "#/$defs/ConceptMap",
+              "cycle": "#/$defs/Cycle",
+              "hierarchy": "#/$defs/Hierarchy",
+              "input_output": "#/$defs/InputOutput",
+              "labeled_structure": "#/$defs/LabeledStructure",
+              "line_chart": "#/$defs/LineChart",
+              "process_flow": "#/$defs/ProcessFlow",
+              "timeline": "#/$defs/Timeline",
+              "venn": "#/$defs/Venn"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ProcessFlow"
+            },
+            {
+              "$ref": "#/$defs/Cycle"
+            },
+            {
+              "$ref": "#/$defs/InputOutput"
+            },
+            {
+              "$ref": "#/$defs/Comparison"
+            },
+            {
+              "$ref": "#/$defs/Hierarchy"
+            },
+            {
+              "$ref": "#/$defs/Timeline"
+            },
+            {
+              "$ref": "#/$defs/LabeledStructure"
+            },
+            {
+              "$ref": "#/$defs/Venn"
+            },
+            {
+              "$ref": "#/$defs/BarChart"
+            },
+            {
+              "$ref": "#/$defs/LineChart"
+            },
+            {
+              "$ref": "#/$defs/ConceptMap"
+            }
+          ],
+          "title": "Spec"
+        },
+        "caption": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Caption",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "pattern": "^[cw][0-9]{1,3}$",
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Claims",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "spec",
+        "caption",
+        "claims"
+      ],
+      "title": "Visual",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "subtitle": {
+      "maxLength": 90,
+      "minLength": 1,
+      "title": "Subtitle",
+      "type": "string"
+    },
+    "tldr": {
+      "$ref": "#/$defs/CitedText"
+    },
+    "summary": {
+      "$ref": "#/$defs/CitedText"
+    },
+    "self_quiz": {
+      "items": {
+        "$ref": "#/$defs/QuizItem"
+      },
+      "maxItems": 6,
+      "minItems": 2,
+      "title": "Self Quiz",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "2.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "course": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Course"
+    },
+    "date": {
+      "anyOf": [
+        {
+          "maxLength": 30,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Date"
+    },
+    "sections": {
+      "items": {
+        "$ref": "#/$defs/Section"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Sections",
+      "type": "array"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "maxItems": 112,
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+    },
+    "claims_index": {
+      "patternProperties": {
+        "^[cw][0-9]{1,3}$": {
+          "items": {
+            "pattern": "^[SNDW][0-9]{1,3}$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "Claims Index",
+      "type": "object"
+    }
+  },
+  "required": [
+    "subtitle",
+    "tldr",
+    "summary",
+    "self_quiz",
+    "schema_version",
+    "title",
+    "sections",
+    "sources",
+    "claims_index"
+  ],
+  "title": "StudyGuideV2",
+  "type": "object"
+}

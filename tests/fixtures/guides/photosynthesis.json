@@ -1,0 +1,320 @@
+{
+  "schema_version": "2.0",
+  "title": "Photosynthesis",
+  "subtitle": "How plants turn sunlight into sugar",
+  "course": "BIO 101 · Lecture 7",
+  "date": "Dec 19, 2026",
+  "tldr": {
+    "text": "Plants capture light energy in the **chloroplast** and store it in glucose. It happens in two linked stages: the light reactions make ATP and NADPH, and the Calvin cycle uses them to fix CO_{2}.",
+    "claims": [
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "sources": [
+    {
+      "key": "S1",
+      "kind": "slide",
+      "label": "Lecture 7 slides.pdf, p.3"
+    },
+    {
+      "key": "S2",
+      "kind": "slide",
+      "label": "Lecture 7 slides.pdf, p.6"
+    },
+    {
+      "key": "N1",
+      "kind": "notes",
+      "label": "my notes week 7.txt"
+    },
+    {
+      "key": "W1",
+      "kind": "web",
+      "label": "https://openstax.org/books/biology-2e/pages/8-3-using-light-energy-to-make-organic-molecules"
+    }
+  ],
+  "claims_index": {
+    "c1": [
+      "S1"
+    ],
+    "c2": [
+      "S1",
+      "N1"
+    ],
+    "c3": [
+      "S2"
+    ],
+    "c4": [
+      "S2"
+    ],
+    "c5": [
+      "N1"
+    ],
+    "w1": [
+      "W1"
+    ],
+    "c7": [
+      "S2"
+    ],
+    "c8": [
+      "S1"
+    ]
+  },
+  "sections": [
+    {
+      "id": "sec1",
+      "title": "The big picture",
+      "icon": "leaf",
+      "summary": "Light in, sugar out — all inside the chloroplast.",
+      "cue_questions": [
+        "Where does photosynthesis happen?",
+        "What goes in and what comes out?"
+      ],
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            {
+              "kind": "fact",
+              "text": "Takes place in the **chloroplast** of leaf cells",
+              "claims": [
+                "c1"
+              ]
+            },
+            {
+              "kind": "result",
+              "text": "Converts light energy into chemical energy stored in glucose",
+              "claims": [
+                "c2"
+              ]
+            },
+            {
+              "kind": "exam",
+              "text": "Know the overall equation by heart",
+              "claims": [
+                "c8"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "formula",
+          "expression": "6CO_{2} + 6H_{2}O + light → C_{6}H_{12}O_{6} + 6O_{2}",
+          "label": "overall equation",
+          "claims": [
+            "c8"
+          ]
+        },
+        {
+          "type": "visual",
+          "caption": "Inputs and outputs of a leaf",
+          "claims": [
+            "c1",
+            "c2"
+          ],
+          "spec": {
+            "kind": "input_output",
+            "inputs": [
+              "light",
+              "H_{2}O",
+              "CO_{2}"
+            ],
+            "process": "chloroplast",
+            "outputs": [
+              "glucose",
+              "O_{2}"
+            ],
+            "illustration": "leaf"
+          }
+        },
+        {
+          "type": "definition",
+          "term": "Chloroplast",
+          "definition": "Organelle containing chlorophyll where photosynthesis occurs.",
+          "example": "Mesophyll cells hold 30–40 each.",
+          "claims": [
+            "w1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec2",
+      "title": "Two stages",
+      "icon": "bolt",
+      "summary": "Stage one charges the batteries; stage two spends them.",
+      "cue_questions": [
+        "How do the two stages differ?",
+        "Why is the Calvin cycle called light-independent?"
+      ],
+      "blocks": [
+        {
+          "type": "visual",
+          "caption": "Energy carriers shuttle between stages",
+          "claims": [
+            "c3",
+            "c4"
+          ],
+          "spec": {
+            "kind": "process_flow",
+            "steps": [
+              {
+                "label": "Light reactions",
+                "sublabel": "thylakoid membrane",
+                "role": "energy",
+                "arrow": "ATP + NADPH"
+              },
+              {
+                "label": "Calvin cycle",
+                "sublabel": "stroma",
+                "role": "output"
+              }
+            ]
+          }
+        },
+        {
+          "type": "comparison_table",
+          "columns": [
+            "Light reactions",
+            "Calvin cycle"
+          ],
+          "rows": [
+            {
+              "label": "Where",
+              "cells": [
+                "**thylakoid** membrane",
+                "**stroma**"
+              ],
+              "claims": [
+                "c3",
+                "c4"
+              ]
+            },
+            {
+              "label": "Needs",
+              "cells": [
+                "light, H_{2}O",
+                "CO_{2}, ATP, NADPH"
+              ],
+              "claims": [
+                "c3",
+                "c4"
+              ]
+            },
+            {
+              "label": "Makes",
+              "cells": [
+                "ATP, NADPH, O_{2}",
+                "G3P → glucose"
+              ],
+              "claims": [
+                "c3",
+                "c4"
+              ]
+            }
+          ],
+          "caption": "Side-by-side"
+        },
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "text": "Photons excite electrons in photosystem II",
+              "claims": [
+                "c3"
+              ]
+            },
+            {
+              "text": "Electrons pass down the transport chain, pumping H^{+} into the thylakoid",
+              "claims": [
+                "c3"
+              ]
+            },
+            {
+              "text": "ATP synthase uses the H^{+} gradient to make ATP",
+              "claims": [
+                "c7"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout_row",
+          "callouts": [
+            {
+              "type": "callout",
+              "variant": "memory",
+              "text": "Photo = light, synthesis = make. Light first, then make.",
+              "claims": []
+            },
+            {
+              "type": "callout",
+              "variant": "warning",
+              "text": "\"Dark reactions\" still depend on light indirectly — they need its ATP and NADPH.",
+              "claims": [
+                "c4"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "check_with_prof",
+          "text": "Your notes say the Calvin cycle runs only at night; the slides say it runs whenever ATP/NADPH are available. Slides were used here.",
+          "claims": [
+            "c5",
+            "c4"
+          ]
+        },
+        {
+          "type": "takeaways",
+          "items": [
+            {
+              "text": "Light reactions → ATP, NADPH, O_{2}",
+              "claims": [
+                "c3"
+              ]
+            },
+            {
+              "text": "Calvin cycle → fixes CO_{2} into G3P",
+              "claims": [
+                "c4"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "text": "The light reactions capture energy as ATP and NADPH and release O_{2}. The Calvin cycle spends that energy to build sugar from CO_{2}.",
+    "claims": [
+      "c3",
+      "c4"
+    ]
+  },
+  "self_quiz": [
+    {
+      "question": "Where in the chloroplast do the light reactions occur?",
+      "answer": "The thylakoid membrane.",
+      "claims": [
+        "c3"
+      ]
+    },
+    {
+      "question": "What two molecules link the two stages?",
+      "answer": "ATP and NADPH.",
+      "claims": [
+        "c4"
+      ]
+    },
+    {
+      "question": "Why does the Calvin cycle stop in prolonged darkness?",
+      "answer": "It runs out of ATP and NADPH from the light reactions.",
+      "claims": [
+        "c4"
+      ]
+    }
+  ]
+}
