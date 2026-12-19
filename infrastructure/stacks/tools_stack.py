@@ -56,7 +56,10 @@ class ToolStack(Stack):
         log_group.grant_write(role)
         reads, writes, list_prefixes = [], [], []
         job_prefix = "users/*/jobs/*/"
-        artifacts = [job_prefix + "intermediate/" + name for name in ARTIFACT_FILENAMES.values()]
+        artifacts = [
+            job_prefix + "intermediate/" + name.format(content_hash="*")
+            for name in ARTIFACT_FILENAMES.values()
+        ]
         if tool_name == "read_notes":
             reads.extend(
                 job_prefix + f"inputs/*.{extension}" for extension in extension_patterns(("txt",))

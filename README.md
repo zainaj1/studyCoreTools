@@ -32,7 +32,7 @@ None of these change AWS resources.
 | `list_inputs` | List a job's uploads |
 | `read_notes` | Read a TXT file |
 | `read_slide` | Get a short-lived link to an image or PDF |
-| `read_artifact`, `save_artifact` | Read or save `extracted`, `research` or `study_guide` JSON |
+| `read_artifact`, `save_artifact` | Read or save the JSON files in `intermediate/` |
 | `generate_pdf` | Render the approved guide to `outputs/study-guide.pdf` |
 
 - Request schemas are in `tools/<name>/schema.json`. The guide format is in [study_guide.schema.json](docs/study_guide.schema.json).
