@@ -141,7 +141,7 @@ def test_claims_become_source_chips():
 def test_undrawable_visual_is_dropped_with_a_warning(caplog):
     content = load("photosynthesis")
     flow = content["sections"][1]["blocks"][0]
-    flow["spec"]["steps"] = [{"label": "Electronmicroscopically" + "x" * 12}] * 8
+    flow["spec"]["steps"] = [{"label": "Electronmicroscopically" + "x" * 17}] * 8
     with caplog.at_level(logging.WARNING, logger="studycore.tools"):
         html = html_for(content)
     assert "visual_dropped kind=process_flow" in caplog.text
