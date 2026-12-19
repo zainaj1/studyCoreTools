@@ -13,16 +13,16 @@ The same uploads ran on the old code (commit `2f3050f`, once each) and on v2 (fo
 | One short text file | 33,713 | **59,289 (+76%)** | 45,379–67,299 | $0.14 | $0.26 (+82%) |
 
 - The old code is one run per upload, so treat the percentages as approximate. One of the four v2 slide runs saved only 34%.
-- The v2 runs include fixes made between them. The last change after these runs adds no model calls.
+- The v2 runs include fixes made between them. The last change after these runs adds no model calls. The final four-at-once round is timed below but not in the token averages.
 - The old photo job gave up after three rejected drafts, so it produced no guide.
 - Short text costs more because v2 plans, writes and checks each section separately. The old code wrote it in one pass and did not check facts against sources one by one.
 - Cost uses Anthropic list prices (Sonnet 4.6: $3 in, $15 out; Haiku 4.5: $1 in, $5 out, per million tokens). Bedrock prices may differ.
 
-| Time per job | Old | v2, one job at a time | v2, three at once |
-| --- | ---: | ---: | ---: |
-| Slides | 184 s | 111–152 s | 340 s |
-| Photos | 263 s (failed) | 102–126 s | 221 s |
-| Short text | 46 s | 109–150 s | 204 s |
+| Time per job | Old | v2, one job at a time | v2, three at once | v2, four at once |
+| --- | ---: | ---: | ---: | ---: |
+| Slides | 184 s | 111–152 s | 340 s | 493 s |
+| Photos | 263 s (failed) | 102–126 s | 221 s | 475 s |
+| Short text | 46 s | 109–150 s | 204 s | 415 s |
 
 ## Before production: raise the Bedrock quota
 
@@ -66,7 +66,7 @@ Hand-written guides that show more of the design: [membrane transport](samples/m
 | --- | --- |
 | Runtime tests | 124 passed (61 before this work) |
 | Tools tests | 237 passed (132 before this work) |
-| Backend → AWS → PDF | All jobs with readable files completed, one at a time and three at once |
+| Backend → AWS → PDF | All jobs with readable files completed, one at a time and up to four at once |
 | Access | Unsigned calls, another user's files, foreign keys and `..` paths are refused |
 | Corrupt PDF | The backend refuses the upload; sent directly to the API, the job fails in about 6 s |
 | Repeated start | Returns the same receipt and does not run the job twice |
