@@ -1,6 +1,6 @@
 # Notes v2: plan
 
-Status: approved on 2026-12-19. Phase 0 is done; Phase 1 is in progress.
+Status: approved on 2026-12-19. Phases 0 and 1 are merged into `staging`. Phase 2 is next.
 
 ## Decisions
 
@@ -56,6 +56,8 @@ The replay runs the real pipeline on a fixed job: one notes file and a five-slid
 
 The recorded traces in `agentcore/.cli/` cannot serve as a baseline: they come from an older pipeline with no review or diagram stage. I used them only to size the scripted replies.
 
+After Phase 1 the same replay gives 104,317 tokens (12 calls) and 156,226 tokens (15 calls). Removing the orchestrator saves 2% to 3% of tokens; the large savings come from Phase 5.
+
 ### Can v2 reach 40%?
 
 Rough arithmetic for the same job, not a measurement:
@@ -91,7 +93,7 @@ Plain Python calls each stage. Every stage has Pydantic input and output and sav
 | Write | 1 per section, plus 1 for TL;DR, summary and quiz | `WRITE`, Sonnet 4.6 |
 | Verify | 1 per section, plus 1 for TL;DR, summary and quiz | `VERIFY`, Haiku 4.5 |
 
-Old settings still work: `VISION` is read as `INTAKE`, `COMPOSITION` as `WRITE`, `REVIEW` as `VERIFY`. `ORCHESTRATOR` and `DIAGRAM` are ignored with a warning. `BEDROCK_MODEL_ID` still applies to every role.
+Old settings still work: `VISION` is read as `INTAKE`, `COMPOSITION` as `WRITE`, `REVIEW` as `VERIFY`. `ORCHESTRATOR` is ignored with a warning. `DIAGRAM` stays in use until the visual library replaces it, then is ignored too. `BEDROCK_MODEL_ID` still applies to every role.
 
 These guarantees do not change: user and job scoping, the request and `ACCEPTED` response, the `status.json` lifecycle, the PDF check before `COMPLETED`, four searches per job, and never rendering content that failed verification. Each role also gets a fixed call limit.
 
@@ -121,10 +123,10 @@ Finished PDFs are unaffected. Unfinished jobs are not resumed today, so no store
 | File | Change | Phase |
 | --- | --- | --- |
 | `telemetry.py`, `scripts/measure_tokens.py` | Added | 0, done |
-| `pipeline.py` | New: `run_job` and stage order | 1 |
-| `runtime.py` | Import `run_job` from `pipeline.py` | 1 |
-| `agents/orchestrator.py` | Delete | 1 |
-| `agents/common.py` | New roles, old-name support, single structured calls | 1 |
+| `pipeline.py`, `models/stages.py` | Added: stage order and typed stage outputs | 1, done |
+| `runtime.py` | Import `run_job` from `pipeline.py` | 1, done |
+| `agents/orchestrator.py` | Deleted | 1, done |
+| `agents/common.py` | New roles and old-name support (done); single structured calls | 1, 2 |
 | `agents/intakes_agent.py`, `services/job_intake.py`, `services/visual_files.py` | Batched, parallel, cached extraction with page size and figure boxes | 2 |
 | `stages/plan.py`, `models/ledger.py` | New: lesson plan and its checks | 3 |
 | `stages/research.py`, `tools/web_research.py` | Planned searches only | 4 |
