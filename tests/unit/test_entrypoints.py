@@ -21,6 +21,11 @@ def test_real_handler_fails_closed_without_authorization(name, deps):
         arguments["artifact_type"] = "extracted"
     if name == "save_artifact":
         arguments["content"] = {}
+    if name == "clean_figures":
+        box = {"left": 0, "top": 0, "right": 1, "bottom": 1}
+        arguments["figures"] = [
+            {"figure_id": "S1.1", "source_id": "a", "file_name": "a.png", "box": box}
+        ]
     module = importlib.import_module(f"tools.{name}.handler")
     with patch("shared.handler.get_dependencies", return_value=deps):
         result = module.lambda_handler(arguments, SimpleNamespace(aws_request_id="test-request"))

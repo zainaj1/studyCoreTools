@@ -5,6 +5,8 @@ from pathlib import Path
 
 from shared.models import (
     ArtifactRequest,
+    FiguresRequest,
+    FiguresResponse,
     InputListResponse,
     JobRequest,
     NotesRequest,
@@ -37,6 +39,11 @@ CONTRACTS = {
         SaveArtifactRequest,
         SaveArtifactResponse,
         "Save an intermediate JSON artifact. Overwrites use last-writer-wins semantics.",
+    ),
+    "clean_figures": (
+        FiguresRequest,
+        FiguresResponse,
+        "Crop and clean source figures, or reject the ones that are not good enough to show.",
     ),
     "generate_pdf": (
         PdfRequest,

@@ -39,6 +39,10 @@ def test_runtime_tools_have_only_their_job_file_permissions(tmp_path, tool_name)
     if tool_name == "save_artifact":
         assert "s3:GetObject" not in policies and "inputs/" not in policies
         assert "intermediate/extractions/*.json" in policies
+    if tool_name == "clean_figures":
+        assert "inputs/*.JpG" in policies and "outputs/" not in policies
+    # Only the cleanup tool can create a figure that the renderer will trust.
+    assert ("intermediate/figures/*" in policies) == (tool_name == "clean_figures")
     if tool_name == "generate_pdf":
         assert "outputs/study-guide.pdf" in policies
     if tool_name == "read_notes":
@@ -98,7 +102,7 @@ def test_synthesize_security_and_gateway(tmp_path):
     policies = json.dumps(template.find_resources("AWS::IAM::Policy"))
     assert "bedrock-agentcore:InvokeWebSearch" in policies
     assert ":bedrock-agentcore:us-east-2:aws:tool/web-search.v1" in policies
-    template.resource_count_is("AWS::BedrockAgentCore::GatewayTarget", 7)
+    template.resource_count_is("AWS::BedrockAgentCore::GatewayTarget", 8)
     targets = template.find_resources("AWS::BedrockAgentCore::GatewayTarget")
     search = next(item for item in targets.values() if item["Properties"]["Name"] == "web-search")
     connector = search["Properties"]["TargetConfiguration"]["Mcp"]["Connector"]
@@ -118,7 +122,7 @@ def test_synthesize_security_and_gateway(tmp_path):
         "AWS::S3::Bucket", {"VersioningConfiguration": {"Status": "Enabled"}}
     )
     assembly = app.synth()
-    assert len(assembly.stacks) == 8
+    assert len(assembly.stacks) == 9
 
 
 def test_existing_storage_and_gateway_are_not_recreated(tmp_path):

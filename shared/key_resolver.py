@@ -4,6 +4,7 @@ from pydantic import TypeAdapter
 
 from shared.authorization import AuthorizedJob
 from shared.models import ArtifactType, Identifier, VisualReference
+from shared.notes.guide import FigureId
 
 ARTIFACT_FILENAMES = {
     ArtifactType.EXTRACTED: "extracted.json",
@@ -46,6 +47,13 @@ class JobKeys:
 
     def pdf(self) -> str:
         return self.prefix + "outputs/study-guide.pdf"
+
+    def figure(self, figure_id: str) -> str:
+        TypeAdapter(FigureId).validate_python(figure_id)
+        return self.prefix + f"intermediate/figures/{figure_id}.jpg"
+
+    def figure_manifest(self) -> str:
+        return self.prefix + "intermediate/figures/manifest.json"
 
     def visual(self, reference: VisualReference) -> str:
         folder = "inputs" if reference.location == "input" else "outputs/visuals"

@@ -120,7 +120,7 @@ def test_invalid_configuration_cannot_broaden_permissions(tmp_path, settings):
 def test_api_functions_are_packaged_without_becoming_mcp_tools():
     assert set(TOOL_NAMES) == set(CONTRACTS)
     assert set(API_FUNCTION_NAMES) == {"documents", "invoke_runtime"}
-    assert len(FUNCTION_NAMES) == 8
+    assert len(FUNCTION_NAMES) == 9
     assert not set(API_FUNCTION_NAMES) & set(CONTRACTS)
 
 

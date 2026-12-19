@@ -77,6 +77,12 @@ class ToolStack(Stack):
             reads.extend(artifacts)
         elif tool_name == "save_artifact":
             writes.extend(artifacts)
+        elif tool_name == "clean_figures":
+            reads.extend(
+                job_prefix + f"inputs/*.{extension}"
+                for extension in extension_patterns(("png", "jpg", "jpeg", "pdf"))
+            )
+            writes.append(job_prefix + "intermediate/figures/*")
         elif tool_name == "generate_pdf":
             reads.append(job_prefix + "intermediate/study-guide.json")
             reads.extend(

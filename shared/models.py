@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, model_validator
 
 from shared.diagrams import Diagram
+from shared.notes.guide import FigureId
 
 Identifier = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")]
 Text = Annotated[str, StringConstraints(min_length=1, max_length=10000)]
@@ -148,6 +149,41 @@ class PdfRequest(JobRequest):
     sources: list[InputSource] = Field(default_factory=list, max_length=30)
 
 
+class Box(Contract):
+    """Fractions of the upright page: left, top, right, bottom."""
+
+    left: float = Field(ge=0, le=1)
+    top: float = Field(ge=0, le=1)
+    right: float = Field(ge=0, le=1)
+    bottom: float = Field(ge=0, le=1)
+
+    @model_validator(mode="after")
+    def has_area(self):
+        if self.right <= self.left or self.bottom <= self.top:
+            raise ValueError("A box needs a positive width and height")
+        return self
+
+
+class FigureRequest(Contract):
+    figure_id: FigureId
+    source_id: Identifier
+    file_name: str
+    etag: str = ""
+    version_id: str = ""
+    page: int = Field(default=1, ge=1, le=100)
+    box: Box
+
+
+class FiguresRequest(JobRequest):
+    figures: list[FigureRequest] = Field(min_length=1, max_length=8)
+
+    @model_validator(mode="after")
+    def unique_figures(self):
+        if len({figure.figure_id for figure in self.figures}) != len(self.figures):
+            raise ValueError("Figure IDs must be unique")
+        return self
+
+
 class InputListResponse(Contract):
     job_id: str
     items: list[InputSource]
@@ -162,6 +198,18 @@ class SaveArtifactResponse(ArtifactResponse):
     artifact_type: ArtifactType
     status: Literal["saved"] = "saved"
     size_bytes: int
+
+
+class CleanedFigure(Contract):
+    figure_id: str
+    accepted: bool = False
+    reason: str = ""
+    width: int = 0
+    height: int = 0
+
+
+class FiguresResponse(ArtifactResponse):
+    figures: list[CleanedFigure]
 
 
 class PdfResponse(ArtifactResponse):

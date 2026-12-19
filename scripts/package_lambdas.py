@@ -13,10 +13,12 @@ TOOL_NAMES = (
     "read_slide",
     "read_artifact",
     "save_artifact",
+    "clean_figures",
     "generate_pdf",
 )
 API_FUNCTION_NAMES = ("documents", "invoke_runtime")
 FUNCTION_NAMES = TOOL_NAMES + API_FUNCTION_NAMES
+PDF_FUNCTION_NAMES = ("clean_figures", "generate_pdf")  # Need the larger dependency set.
 
 
 def main():
@@ -35,7 +37,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="package-", dir=build) as temp:
         temporary = Path(temp)
         for extra in ("base", "pdf"):
-            group = [name for name in selected if (name == "generate_pdf") == (extra == "pdf")]
+            group = [name for name in selected if (name in PDF_FUNCTION_NAMES) == (extra == "pdf")]
             if not group:
                 continue
             requirements = temporary / f"{extra}.txt"

@@ -1,0 +1,30 @@
+@font-face {
+  font-family: "Nunito";
+  font-weight: 400;
+  src: url("nunito-latin-400-normal.woff") format("woff");
+}
+@font-face {
+  font-family: "Nunito";
+  font-weight: 700;
+  src: url("nunito-latin-700-normal.woff") format("woff");
+}
+@font-face {
+  font-family: "Caveat";
+  font-weight: 400;
+  src: url("caveat-latin-400-normal.woff") format("woff");
+}
+@font-face {
+  font-family: "Caveat";
+  font-weight: 700;
+  src: url("caveat-latin-700-normal.woff") format("woff");
+}
+@font-face {
+  font-family: "StudyCore Symbols";
+  font-weight: 400;
+  src: url("symbols-400.woff") format("woff");
+}
+@font-face {
+  font-family: "StudyCore Symbols";
+  font-weight: 700;
+  src: url("symbols-700.woff") format("woff");
+}
