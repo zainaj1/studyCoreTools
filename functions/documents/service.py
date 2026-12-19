@@ -5,12 +5,11 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Literal
 
-import boto3
-from botocore.config import Config
 from pydantic import Field
 
 from shared.http import APIError, parse_body, request_method
 from shared.job_status import DIRECTORIES, JobIdentity, read_status, validate_relative_key
+from shared.s3 import signing_s3_client
 
 EXPIRES_IN = 300
 CONTENT_TYPES = {
@@ -36,15 +35,7 @@ class Dependencies:
 
 @lru_cache(maxsize=1)
 def get_dependencies() -> Dependencies:
-    client = boto3.client(
-        "s3",
-        config=Config(
-            signature_version="s3v4",
-            connect_timeout=3,
-            read_timeout=5,
-            retries={"total_max_attempts": 2},
-        ),
-    )
+    client = signing_s3_client(read_timeout=5, max_attempts=2)
     return Dependencies(client, os.environ["BUCKET_NAME"])
 
 

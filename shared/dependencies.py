@@ -1,15 +1,13 @@
 from dataclasses import dataclass
 from functools import lru_cache
 
-import boto3
-from botocore.config import Config
-
 from shared.authorization import (
     Authorizer,
     DenyAuthorizer,
     RuntimeAuthorizer,
 )
 from shared.config import Settings
+from shared.s3 import signing_s3_client
 from shared.storage import S3Storage, Storage
 
 
@@ -26,13 +24,5 @@ def get_dependencies() -> Dependencies:
     authorizer = DenyAuthorizer()
     if settings.auth_mode == "runtime":
         authorizer = RuntimeAuthorizer()
-    client = boto3.client(
-        "s3",
-        config=Config(
-            signature_version="s3v4",
-            retries={"total_max_attempts": 3, "mode": "standard"},
-            connect_timeout=3,
-            read_timeout=10,
-        ),
-    )
+    client = signing_s3_client(read_timeout=10, max_attempts=3)
     return Dependencies(settings, authorizer, S3Storage(client, settings.bucket_name))
