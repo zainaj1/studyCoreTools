@@ -38,6 +38,7 @@ def test_runtime_tools_have_only_their_job_file_permissions(tmp_path, tool_name)
         assert "s3:PutObject" not in policies
     if tool_name == "save_artifact":
         assert "s3:GetObject" not in policies and "inputs/" not in policies
+        assert "intermediate/extractions/*.json" in policies
     if tool_name == "generate_pdf":
         assert "outputs/study-guide.pdf" in policies
     if tool_name == "read_notes":

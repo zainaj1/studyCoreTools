@@ -1,6 +1,6 @@
 {
   "name": "read_artifact",
-  "description": "Read an extracted, research, or study_guide intermediate JSON artifact.",
+  "description": "Read an intermediate JSON artifact.",
   "inputSchema": {
     "type": "object",
     "properties": {
@@ -14,7 +14,11 @@
       },
       "artifact_type": {
         "type": "string",
-        "description": "One of extracted, research, study_guide Allowed values: extracted, research, study_guide."
+        "description": "One of extracted, extraction, plan, research, study_guide Allowed values: extracted, extraction, plan, research, study_guide."
+      },
+      "content_hash": {
+        "type": "string",
+        "description": "SHA-256 of the source file; required for extraction, otherwise omitted"
       }
     },
     "required": [
@@ -33,7 +37,7 @@
       },
       "artifact_type": {
         "type": "string",
-        "description": "Allowed values: extracted, research, study_guide."
+        "description": "Allowed values: extracted, extraction, plan, research, study_guide."
       },
       "content": {
         "type": "object"

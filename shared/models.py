@@ -17,6 +17,8 @@ class Contract(BaseModel):
 
 class ArtifactType(StrEnum):
     EXTRACTED = "extracted"
+    EXTRACTION = "extraction"
+    PLAN = "plan"
     RESEARCH = "research"
     STUDY_GUIDE = "study_guide"
 
@@ -40,7 +42,20 @@ class SlideRequest(NotesRequest):
 
 
 class ArtifactRequest(JobRequest):
-    artifact_type: ArtifactType = Field(description="One of extracted, research, study_guide")
+    artifact_type: ArtifactType = Field(
+        description="One of extracted, extraction, plan, research, study_guide"
+    )
+    content_hash: str = Field(
+        default="",
+        pattern=r"^([0-9a-f]{64})?$",
+        description="SHA-256 of the source file; required for extraction, otherwise omitted",
+    )
+
+    @model_validator(mode="after")
+    def hash_only_for_extraction(self):
+        if bool(self.content_hash) != (self.artifact_type == ArtifactType.EXTRACTION):
+            raise ValueError("Only an extraction has a content hash")
+        return self
 
 
 class SaveArtifactRequest(ArtifactRequest):

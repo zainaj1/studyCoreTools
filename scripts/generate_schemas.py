@@ -30,7 +30,7 @@ CONTRACTS = {
     "read_artifact": (
         ArtifactRequest,
         ReadArtifactResponse,
-        "Read an extracted, research, or study_guide intermediate JSON artifact.",
+        "Read an intermediate JSON artifact.",
     ),
     "save_artifact": (
         SaveArtifactRequest,

@@ -19,7 +19,7 @@ def execute(
             raise ToolError(
                 "invalid_content", "Content does not match the study guide schema"
             ) from exc
-    key = JobKeys(job).artifact(request.artifact_type)
+    key = JobKeys(job).artifact(request.artifact_type, request.content_hash)
     size = deps.storage.write_json(key, request.content, deps.settings.max_artifact_bytes)
     return SaveArtifactResponse(
         job_id=job.job_id, artifact_type=request.artifact_type, artifact_key=key, size_bytes=size

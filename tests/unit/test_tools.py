@@ -83,6 +83,24 @@ def test_artifact_retries_and_invalid_json(deps):
     )
 
 
+def test_extractions_are_stored_by_content_hash(deps):
+    digest = "a" * 64
+    args = {"artifact_type": "extraction", "content_hash": digest}
+    saved = call(
+        deps, "save_artifact", SaveArtifactRequest, save_artifact, content={"pages": []}, **args
+    )
+    assert saved["artifact_key"].endswith(f"/intermediate/extractions/{digest}.json")
+    read = call(deps, "read_artifact", ArtifactRequest, read_artifact, **args)
+    assert read["content"] == {"pages": []}
+    for bad in (
+        {"artifact_type": "extraction"},
+        {"artifact_type": "extraction", "content_hash": "../../study-guide"},
+        {"artifact_type": "plan", "content_hash": digest},
+    ):
+        result = call(deps, "read_artifact", ArtifactRequest, read_artifact, **bad)
+        assert result["error"]["code"] == "invalid_request"
+
+
 @pytest.mark.parametrize("artifact_type", ["notes", "outputs", "../inputs/notes", "unknown"])
 def test_invalid_artifact_type(deps, artifact_type):
     result = call(

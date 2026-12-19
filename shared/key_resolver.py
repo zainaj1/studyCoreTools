@@ -7,6 +7,8 @@ from shared.models import ArtifactType, Identifier, VisualReference
 
 ARTIFACT_FILENAMES = {
     ArtifactType.EXTRACTED: "extracted.json",
+    ArtifactType.EXTRACTION: "extractions/{content_hash}.json",
+    ArtifactType.PLAN: "plan.json",
     ArtifactType.RESEARCH: "research.json",
     ArtifactType.STUDY_GUIDE: "study-guide.json",
 }
@@ -38,8 +40,9 @@ class JobKeys:
     def source_candidates(self, source_id: str) -> list[str]:
         return self.slide_candidates(source_id) + [self.slide_prefix(source_id) + "pdf"]
 
-    def artifact(self, artifact_type: ArtifactType) -> str:
-        return self.prefix + "intermediate/" + ARTIFACT_FILENAMES[ArtifactType(artifact_type)]
+    def artifact(self, artifact_type: ArtifactType, content_hash: str = "") -> str:
+        name = ARTIFACT_FILENAMES[ArtifactType(artifact_type)].format(content_hash=content_hash)
+        return self.prefix + "intermediate/" + name
 
     def pdf(self) -> str:
         return self.prefix + "outputs/study-guide.pdf"

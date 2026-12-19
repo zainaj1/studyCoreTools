@@ -14,7 +14,11 @@
       },
       "artifact_type": {
         "type": "string",
-        "description": "One of extracted, research, study_guide Allowed values: extracted, research, study_guide."
+        "description": "One of extracted, extraction, plan, research, study_guide Allowed values: extracted, extraction, plan, research, study_guide."
+      },
+      "content_hash": {
+        "type": "string",
+        "description": "SHA-256 of the source file; required for extraction, otherwise omitted"
       },
       "content": {
         "type": "object",
@@ -38,7 +42,7 @@
       },
       "artifact_type": {
         "type": "string",
-        "description": "Allowed values: extracted, research, study_guide."
+        "description": "Allowed values: extracted, extraction, plan, research, study_guide."
       },
       "status": {
         "type": "string",
