@@ -38,6 +38,8 @@ def deploy(config_path, stage):
     stage = stage or config.get("stage", "dev")
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", stage):
         raise ValueError("Stage must be lowercase letters, digits and hyphens")
+    if not config.get("web_search_enabled", True):
+        raise ValueError("The Runtime requires web search; remove web_search_enabled=false")
     config["stage"] = stage
     config["auth_mode"] = "runtime"
     prefix = f"studycore-{stage}"

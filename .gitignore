@@ -16,3 +16,5 @@ node_modules/
 infrastructure/existing.deployment.json
 infrastructure/deployment.local.json
 .workspace/
+
+.DS_Store
