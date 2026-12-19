@@ -26,6 +26,7 @@ from tools.generate_pdf.note import BundledFiles, note_html, render_note, rich
 from tools.generate_pdf.service import execute as generate_pdf
 from tools.save_artifact.service import execute as save_artifact
 
+NOTE_FOLDER = (Path(__file__).parents[2] / "tools" / "generate_pdf").as_uri()
 GUIDES = Path(__file__).parents[1] / "fixtures" / "guides"
 NAMES = ("photosynthesis", "membrane_transport", "sorting_algorithms")
 
@@ -224,3 +225,27 @@ def test_guides_cannot_supply_their_own_markup(deps, field):
     result = call(deps, "save_artifact", SaveArtifactRequest, save_artifact,
                   artifact_type="study_guide", content=content)  # fmt: skip
     assert result["error"]["code"] == "invalid_content"
+
+
+@pytest.mark.parametrize(
+    ("name", "heading", "first"),
+    [("quiz", "Test yourself", "Answer:"), ("sources", "Sources", "[S1]")],
+)
+def test_closing_heading_never_ends_a_page(name, heading, first):
+    html = html_for(load("sorting_algorithms"))
+    body = html.index(">", html.index("<body")) + 1
+    part = html[html.index(f'<section class="{name}">') :]
+    for height in range(560, 720, 10):  # Push the part down across the end of the page.
+        content = f'{html[:body]}<div style="height:{height}pt"></div>{part}'
+        pdf = HTML(
+            string=content, base_url=f"{NOTE_FOLDER}/", url_fetcher=BundledFiles()
+        ).write_pdf()
+        pages = [page.extract_text() for page in PdfReader(BytesIO(pdf)).pages]
+        assert all(first in page for page in pages if heading in page), height
+
+
+def test_quiz_questions_are_numbered_in_order():
+    content = load("sorting_algorithms")
+    text = "".join(pages_of(content)[1])
+    quiz = text[text.index("Test yourself") :]
+    assert re.findall(r"(?m)^\s*(\d)\. ", quiz) == ["1", "2", "3"]

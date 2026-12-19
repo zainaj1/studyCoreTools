@@ -138,17 +138,17 @@ figure.visual figcaption { font-family: "Caveat", "StudyCore Symbols"; font-size
 .summary .ctitle { font-family: "Caveat", "StudyCore Symbols"; font-weight: 700; font-size: 18pt; }
 
 .quiz { margin-top: 22pt; }
-.quiz h2, .sources h2 { break-after: avoid; font-family: "Caveat", "StudyCore Symbols"; font-weight: 700; font-size: 22pt; color: var(--purple-800); margin: 0 0 6pt;
+.keep { break-inside: avoid; }
+.quiz h2, .sources h2 { font-family: "Caveat", "StudyCore Symbols"; font-weight: 700; font-size: 22pt; color: var(--purple-800); margin: 0 0 6pt;
                         border-bottom: 2.5pt solid var(--purple-200); display: inline-block; }
-.quiz ol { padding-left: 16pt; }
+.quiz ol { padding-left: 16pt; margin: 0; }
 .quiz li { margin: 6pt 0; break-inside: avoid; }
 .quiz .answer { color: var(--teal-800); font-size: 9.5pt; margin-top: 2pt; }
 .quiz .answer::before { content: "Answer: "; font-weight: 700; }
 
 .sources { margin-top: 18pt; font-size: 8.5pt; color: var(--muted); }
-.sources table { border-collapse: collapse; width: 100%; }
-.sources td { padding: 2pt 4pt; border-bottom: 0.5pt solid var(--rule); vertical-align: top; word-break: break-all; }
-.sources td:first-child { white-space: nowrap; color: var(--ink); width: 34pt; }
+.sources p { margin: 0; padding: 2pt 4pt 2pt 42pt; text-indent: -38pt; border-bottom: 0.5pt solid var(--rule); word-break: break-all; break-inside: avoid; }
+.sources b { display: inline-block; width: 38pt; text-indent: 0; font-weight: 400; color: var(--ink); }
 
 /* ---------- Cleaned slide figures (never raw phone photos) ---------- */
 .slide-frame { display: inline-block; padding: 4pt; background: #fff; border: 1pt solid var(--rule); border-radius: 6pt; }
