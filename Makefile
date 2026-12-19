@@ -2,7 +2,7 @@ CONFIG ?= infrastructure/deployment.example.json
 
 .PHONY: install test lint format schemas package synth diff deploy deploy-api sample
 install:
-	uv sync --all-extras
+	uv sync --frozen --all-extras
 	npm ci
 
 test:
@@ -31,9 +31,9 @@ diff:
 sample:
 	.venv/bin/python -m scripts.render_sample
 
-# Build current source before deploying; API routes remain manually managed.
-deploy: schemas package
-	npx --no-install cdk deploy --all -c config=$(CONFIG)
+# Deploy AWS dependencies in order, wiring outputs into the runtime and HTTP functions.
+deploy:
+	python3 scripts/workspace.py deploy --config $(CONFIG)
 
 # Update only the two HTTP functions when MCP tools are already deployed.
 deploy-api: schemas package

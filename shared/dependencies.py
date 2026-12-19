@@ -8,7 +8,6 @@ from shared.authorization import (
     Authorizer,
     DenyAuthorizer,
     RuntimeAuthorizer,
-    SingleUserDevelopmentAuthorizer,
 )
 from shared.config import Settings
 from shared.storage import S3Storage, Storage
@@ -25,8 +24,6 @@ class Dependencies:
 def get_dependencies() -> Dependencies:
     settings = Settings.from_env()
     authorizer = DenyAuthorizer()
-    if settings.auth_mode == "single_user_dev":
-        authorizer = SingleUserDevelopmentAuthorizer(settings.dev_user_id, settings.dev_job_ids)
     if settings.auth_mode == "runtime":
         authorizer = RuntimeAuthorizer()
     client = boto3.client(

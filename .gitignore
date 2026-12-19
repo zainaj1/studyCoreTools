@@ -11,3 +11,8 @@ cdk.out/
 cdk-outputs.json
 *.egg-info/
 node_modules/
+
+# Local deployment inputs and generated outputs
+infrastructure/existing.deployment.json
+infrastructure/deployment.local.json
+.workspace/

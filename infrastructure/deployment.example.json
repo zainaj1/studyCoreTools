@@ -1,8 +1,5 @@
 {
-    "stage": "dev",
-    "enable_dev_auth": true,
-    "dev_user_id": "test-user",
-    "dev_job_ids": [
-        "test-job"
-    ]
+  "stage": "dev",
+  "auth_mode": "runtime",
+  "web_search_enabled": true
 }

@@ -31,7 +31,7 @@ def dependencies():
 
 def test_runtime_requires_canonical_identity():
     deps = dependencies()
-    for user, job in [("", JOB), ("alice", JOB), (USER, "test-job")]:
+    for user, job in [("", JOB), ("not-a-uuid", JOB), (USER, "test-job")]:
         result = handle(
             {"user_id": user, "job_id": job}, None, "list_inputs", JobRequest, list_inputs, deps
         )

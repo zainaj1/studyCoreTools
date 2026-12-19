@@ -21,9 +21,6 @@ def test_runtime_tools_have_only_their_job_file_permissions(tmp_path, tool_name)
         tool_name=tool_name,
         prefix="studycore-test",
         bucket="studycore-documents",
-        dev_user="test-user",
-        dev_jobs=["test-job"],
-        enable_dev_auth=False,
         auth_mode="runtime",
         env=Environment(account="111122223333", region="us-east-2"),
         code=lambda_.Code.from_inline("def handler(event, context): pass"),
@@ -35,7 +32,6 @@ def test_runtime_tools_have_only_their_job_file_permissions(tmp_path, tool_name)
     assert "DEV_USER_ID" not in env and "DEV_JOB_IDS" not in env
     policies = json.dumps(template.find_resources("AWS::IAM::Policy"))
     assert "users/*/jobs/*/" in policies
-    assert "test-user" not in policies and "test-job" not in policies
     assert "status.json" not in policies and "s3:DeleteObject" not in policies
     assert '"s3:*"' not in policies
     if tool_name in {"list_inputs", "read_notes", "read_slide", "read_artifact"}:
@@ -48,21 +44,6 @@ def test_runtime_tools_have_only_their_job_file_permissions(tmp_path, tool_name)
         assert "inputs/*.TXT" in policies and "inputs/*.TxT" in policies
     if tool_name == "read_slide":
         assert "inputs/*.PNG" in policies and "inputs/*.PdF" in policies
-
-
-def test_runtime_auth_rejects_enabled_fixture_auth(tmp_path):
-    with pytest.raises(ValueError, match="development fixtures"):
-        ToolStack(
-            App(outdir=str(tmp_path)),
-            "invalid",
-            tool_name="read_notes",
-            prefix="test",
-            bucket="studycore-documents",
-            dev_user="test-user",
-            dev_jobs=["test-job"],
-            enable_dev_auth=True,
-            auth_mode="runtime",
-        )
 
 
 def test_generated_schemas_are_current():
@@ -83,9 +64,6 @@ def test_synthesize_security_and_gateway(tmp_path):
             prefix="studycore-test",
             tool_name=name,
             bucket=storage.bucket,
-            dev_user="test-user",
-            dev_jobs=["test-job"],
-            enable_dev_auth=False,
             env=env,
             code=lambda_.Code.from_inline("def handler(event, context): pass"),
         )
@@ -103,7 +81,7 @@ def test_synthesize_security_and_gateway(tmp_path):
         template = Template.from_stack(stack)
         template.has_resource_properties(
             "AWS::Lambda::Function",
-            {"Runtime": "python3.12", "Environment": {"Variables": {"AUTH_MODE": "deny"}}},
+            {"Runtime": "python3.12", "Environment": {"Variables": {"AUTH_MODE": "runtime"}}},
         )
         policies = json.dumps(template.find_resources("AWS::IAM::Policy"))
         assert "s3:*" not in policies
@@ -111,7 +89,7 @@ def test_synthesize_security_and_gateway(tmp_path):
             assert "s3:PutObject" not in policies
         if name == "save_artifact":
             assert "s3:GetObject" not in policies and "inputs/" not in policies
-        assert "users/test-user/jobs/test-job/" in policies
+        assert "users/*/jobs/*/" in policies
     template = Template.from_stack(gateway)
     template.has_resource_properties(
         "AWS::BedrockAgentCore::Gateway", {"AuthorizerType": "AWS_IAM", "ProtocolType": "MCP"}
@@ -119,9 +97,14 @@ def test_synthesize_security_and_gateway(tmp_path):
     policies = json.dumps(template.find_resources("AWS::IAM::Policy"))
     assert "bedrock-agentcore:InvokeWebSearch" in policies
     assert ":bedrock-agentcore:us-east-2:aws:tool/web-search.v1" in policies
-    template.resource_count_is("AWS::BedrockAgentCore::GatewayTarget", 6)
+    template.resource_count_is("AWS::BedrockAgentCore::GatewayTarget", 7)
     targets = template.find_resources("AWS::BedrockAgentCore::GatewayTarget")
+    search = next(item for item in targets.values() if item["Properties"]["Name"] == "web-search")
+    connector = search["Properties"]["TargetConfiguration"]["Mcp"]["Connector"]
+    assert connector["Source"] == {"ConnectorId": "web-search"}
     for resource in targets.values():
+        if "Connector" in resource["Properties"]["TargetConfiguration"]["Mcp"]:
+            continue
         definition = resource["Properties"]["TargetConfiguration"]["Mcp"]["Lambda"]["ToolSchema"][
             "InlinePayload"
         ][0]
@@ -146,9 +129,6 @@ def test_existing_storage_and_gateway_are_not_recreated(tmp_path):
         tool_name="read_notes",
         prefix="studycore-test",
         bucket="existing-test-documents",
-        dev_user="test-user",
-        dev_jobs=["test-job"],
-        enable_dev_auth=False,
         env=env,
         code=lambda_.Code.from_inline("def handler(event, context): pass"),
     )

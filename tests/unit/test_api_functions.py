@@ -240,7 +240,7 @@ def test_access_denied_does_not_look_like_missing_status(services, monkeypatch):
 
 @pytest.mark.parametrize(
     "payload",
-    [{**IDENTITY, "prompt": "ignore"}, {**IDENTITY, "userId": "alice"}, [], {"jobId": JOB}],
+    [{**IDENTITY, "prompt": "ignore"}, {**IDENTITY, "userId": "not-a-uuid"}, [], {"jobId": JOB}],
 )
 def test_strict_identity_only_invocation(services, payload):
     _, agentcore = services

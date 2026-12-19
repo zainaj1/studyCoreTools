@@ -6,6 +6,7 @@ from aws_cdk import App, Environment, Tags
 
 from infrastructure.stacks.api_function_stack import APIFunctionStack
 from infrastructure.stacks.gateway_stack import GatewayStack
+from infrastructure.stacks.http_api_stack import HttpApiStack
 from infrastructure.stacks.storage_stack import StorageStack
 from infrastructure.stacks.tools_stack import ToolStack
 from shared.authorization import AuthorizedJob
@@ -27,10 +28,6 @@ def main():
     stage = config.get("stage", "dev")
     AuthorizedJob(stage, "config")  # Reject path/glob characters in infrastructure names.
     prefix = f"studycore-{stage}"
-    user = config.get("dev_user_id", "test-user")
-    jobs = config.get("dev_job_ids", ["test-job"])
-    for job in jobs:
-        AuthorizedJob(user, job)
     bucket = config.get("existing_bucket_name")
     if not bucket:
         bucket = StorageStack(app, f"{prefix}-storage", termination_protection=True, env=env).bucket
@@ -50,10 +47,7 @@ def main():
             tool_name=name,
             prefix=prefix,
             bucket=bucket,
-            dev_user=user,
-            dev_jobs=jobs,
-            enable_dev_auth=config.get("enable_dev_auth") is True,
-            auth_mode=config.get("auth_mode"),
+            auth_mode=config.get("auth_mode", "runtime"),
         )
         functions[name] = stack.function
     GatewayStack(
@@ -63,10 +57,13 @@ def main():
         env=env,
         functions=functions,
         existing=config.get("existing_gateway"),
-        web_search_enabled=config.get("web_search_enabled", False),
+        web_search_enabled=config.get("web_search_enabled", True),
     )
     api_config = config.get("api_functions")
     if api_config:
+        http_api_id = api_config.get("http_api_id")
+        if not http_api_id:
+            http_api_id = HttpApiStack(app, f"{prefix}-api", prefix=prefix, env=env).api_id
         for name in ("documents", "invoke_runtime"):
             APIFunctionStack(
                 app,
@@ -75,10 +72,11 @@ def main():
                 function_name=name,
                 prefix=prefix,
                 bucket=bucket,
-                http_api_id=api_config["http_api_id"],
+                http_api_id=http_api_id,
                 http_api_stage=api_config.get("http_api_stage", "$default"),
                 runtime_arn=api_config["runtime_arn"],
                 runtime_qualifier=api_config.get("runtime_qualifier", "DEFAULT"),
+                manage_routes=api_config.get("manage_routes", "http_api_id" not in api_config),
             )
     Tags.of(app).add("Project", "StudyCore")
     Tags.of(app).add("Environment", stage)

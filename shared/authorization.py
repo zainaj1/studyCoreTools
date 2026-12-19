@@ -45,17 +45,6 @@ class FixtureAuthorizer:
         return AuthorizedJob(self.user_id, job_id)
 
 
-class SingleUserDevelopmentAuthorizer(FixtureAuthorizer):
-    """For isolated test data only. Every permitted IAM caller shares this identity."""
-
-    def __init__(self, user_id: str, approved_job_ids: tuple[str, ...]):
-        if not user_id or not approved_job_ids:
-            raise ToolError("unauthorized", "Development user and approved jobs must be configured")
-        for job_id in approved_job_ids:
-            _identifier.validate_python(job_id)
-        super().__init__(user_id, dict.fromkeys(approved_job_ids, user_id))
-
-
 class RuntimeAuthorizer:
     """Only enable behind an IAM Gateway restricted to the trusted runtime role."""
 

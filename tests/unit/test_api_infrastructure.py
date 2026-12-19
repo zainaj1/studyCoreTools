@@ -6,6 +6,7 @@ from aws_cdk import aws_lambda as lambda_
 from aws_cdk.assertions import Template
 
 from infrastructure.stacks.api_function_stack import APIFunctionStack
+from infrastructure.stacks.http_api_stack import HttpApiStack
 from scripts.generate_schemas import CONTRACTS
 from scripts.package_lambdas import API_FUNCTION_NAMES, FUNCTION_NAMES, TOOL_NAMES
 
@@ -121,3 +122,37 @@ def test_api_functions_are_packaged_without_becoming_mcp_tools():
     assert set(API_FUNCTION_NAMES) == {"documents", "invoke_runtime"}
     assert len(FUNCTION_NAMES) == 8
     assert not set(API_FUNCTION_NAMES) & set(CONTRACTS)
+
+
+def test_fresh_api_creates_only_iam_authenticated_routes(tmp_path):
+    app = App(outdir=str(tmp_path))
+    env = Environment(account="111122223333", region="us-east-2")
+    api = HttpApiStack(app, "api", prefix="studycore-fresh", env=env)
+    functions = []
+    routes = []
+    for name in API_FUNCTION_NAMES:
+        function = APIFunctionStack(
+            app,
+            name.replace("_", "-"),
+            function_name=name,
+            prefix="studycore-fresh",
+            bucket="fresh-documents",
+            http_api_id=api.api_id,
+            http_api_stage="$default",
+            runtime_arn=RUNTIME,
+            manage_routes=True,
+            env=env,
+            code=lambda_.Code.from_inline("def handler(event, context): pass"),
+        )
+        functions.append(function)
+    for function in functions:
+        template = Template.from_stack(function)
+        routes.extend(template.find_resources("AWS::ApiGatewayV2::Route").values())
+    assert {route["Properties"]["RouteKey"] for route in routes} == {
+        "POST /jobs",
+        "POST /documents/upload-url",
+        "GET /users/{userId}/jobs/{jobId}/status",
+    }
+    assert all(route["Properties"]["AuthorizationType"] == "AWS_IAM" for route in routes)
+    Template.from_stack(api).resource_count_is("AWS::ApiGatewayV2::Api", 1)
+    app.synth()  # Also detects cross-stack dependency cycles.

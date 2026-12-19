@@ -30,10 +30,8 @@ def test_real_handler_fails_closed_without_authorization(name, deps):
 
 def test_settings_read_environment(monkeypatch):
     monkeypatch.setenv("BUCKET_NAME", "test-bucket")
-    monkeypatch.setenv("DEV_JOB_IDS", "test-one,test-two")
     monkeypatch.setenv("MAX_RESPONSE_BYTES", "3000")
     settings = Settings.from_env()
-    assert settings.dev_job_ids == ("test-one", "test-two")
     assert settings.max_response_bytes == 3000
     assert settings.auth_mode == "deny"
 

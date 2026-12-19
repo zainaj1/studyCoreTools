@@ -5,6 +5,7 @@ from shared.config import Settings
 from shared.dependencies import Dependencies
 from shared.exceptions import NotFound, too_large
 from shared.storage import ObjectMetadata, S3Storage
+from tests.constants import USER_ID
 
 
 class MemoryStorage(S3Storage):
@@ -41,7 +42,7 @@ class MemoryStorage(S3Storage):
 def deps():
     return Dependencies(
         Settings(bucket_name="test-bucket"),
-        FixtureAuthorizer("test-user", {"test-job": "test-user", "other-job": "other"}),
+        FixtureAuthorizer(USER_ID, {"test-job": USER_ID, "other-job": "other"}),
         MemoryStorage(),
     )
 

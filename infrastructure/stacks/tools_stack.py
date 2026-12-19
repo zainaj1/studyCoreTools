@@ -8,8 +8,7 @@ from aws_cdk import aws_logs as logs
 from aws_cdk import aws_s3 as s3
 from constructs import Construct
 
-from shared.authorization import AuthorizedJob
-from shared.key_resolver import ARTIFACT_FILENAMES, JobKeys
+from shared.key_resolver import ARTIFACT_FILENAMES
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -34,19 +33,13 @@ class ToolStack(Stack):
         tool_name: str,
         prefix: str,
         bucket: s3.IBucket | str,
-        dev_user: str,
-        dev_jobs: list[str],
-        enable_dev_auth: bool,
-        auth_mode: str | None = None,
+        auth_mode: str = "runtime",
         code: lambda_.Code | None = None,
         **kwargs,
     ):
         super().__init__(scope, construct_id, **kwargs)
-        auth_mode = auth_mode or ("single_user_dev" if enable_dev_auth else "deny")
-        if auth_mode not in {"deny", "single_user_dev", "runtime"}:
-            raise ValueError("auth_mode must be deny, single_user_dev or runtime")
-        if auth_mode == "runtime" and enable_dev_auth:
-            raise ValueError("Runtime authentication cannot enable development fixtures")
+        if auth_mode not in {"deny", "runtime"}:
+            raise ValueError("auth_mode must be deny or runtime")
         if isinstance(bucket, str):
             bucket = s3.Bucket.from_bucket_name(self, "ExistingDocuments", bucket)
         function_name = f"{prefix}-{tool_name.replace('_', '-')}"
@@ -62,41 +55,33 @@ class ToolStack(Stack):
         )
         log_group.grant_write(role)
         reads, writes, list_prefixes = [], [], []
-        job_prefixes = (
-            ["users/*/jobs/*/"]
-            if auth_mode == "runtime"
-            else [JobKeys(AuthorizedJob(dev_user, job)).prefix for job in dev_jobs]
-        )
-        for job_prefix in job_prefixes:
-            artifacts = [
-                job_prefix + "intermediate/" + name for name in ARTIFACT_FILENAMES.values()
-            ]
-            if tool_name == "read_notes":
-                reads.extend(
-                    job_prefix + f"inputs/*.{extension}"
-                    for extension in extension_patterns(("txt",))
-                )
-            elif tool_name == "list_inputs":
-                reads.append(job_prefix + "inputs/*")
-                list_prefixes.append(job_prefix + "inputs/")
-            elif tool_name == "read_slide":
-                reads.extend(
-                    job_prefix + f"inputs/*.{extension}"
-                    for extension in extension_patterns(("png", "jpg", "jpeg", "pdf"))
-                )
-                list_prefixes.append(job_prefix + "inputs/*")
-            elif tool_name == "read_artifact":
-                reads.extend(artifacts)
-            elif tool_name == "save_artifact":
-                writes.extend(artifacts)
-            elif tool_name == "generate_pdf":
-                reads.append(job_prefix + "intermediate/study-guide.json")
-                reads.extend(
-                    job_prefix + f"{folder}/*.{extension}"
-                    for folder in ("inputs", "outputs/visuals")
-                    for extension in ("png", "jpg", "jpeg")
-                )
-                writes.append(job_prefix + "outputs/study-guide.pdf")
+        job_prefix = "users/*/jobs/*/"
+        artifacts = [job_prefix + "intermediate/" + name for name in ARTIFACT_FILENAMES.values()]
+        if tool_name == "read_notes":
+            reads.extend(
+                job_prefix + f"inputs/*.{extension}" for extension in extension_patterns(("txt",))
+            )
+        elif tool_name == "list_inputs":
+            reads.append(job_prefix + "inputs/*")
+            list_prefixes.append(job_prefix + "inputs/")
+        elif tool_name == "read_slide":
+            reads.extend(
+                job_prefix + f"inputs/*.{extension}"
+                for extension in extension_patterns(("png", "jpg", "jpeg", "pdf"))
+            )
+            list_prefixes.append(job_prefix + "inputs/*")
+        elif tool_name == "read_artifact":
+            reads.extend(artifacts)
+        elif tool_name == "save_artifact":
+            writes.extend(artifacts)
+        elif tool_name == "generate_pdf":
+            reads.append(job_prefix + "intermediate/study-guide.json")
+            reads.extend(
+                job_prefix + f"{folder}/*.{extension}"
+                for folder in ("inputs", "outputs/visuals")
+                for extension in ("png", "jpg", "jpeg")
+            )
+            writes.append(job_prefix + "outputs/study-guide.pdf")
         for action, keys in (("s3:GetObject", reads), ("s3:PutObject", writes)):
             if keys:
                 role.add_to_policy(
@@ -137,11 +122,6 @@ class ToolStack(Stack):
             environment={
                 "BUCKET_NAME": bucket.bucket_name,
                 "AUTH_MODE": auth_mode,
-                **(
-                    {"DEV_USER_ID": dev_user, "DEV_JOB_IDS": ",".join(dev_jobs)}
-                    if auth_mode == "single_user_dev"
-                    else {}
-                ),
                 "MAX_RESPONSE_BYTES": "200000",
                 "MAX_ARTIFACT_BYTES": "150000",
                 "MAX_IMAGE_BYTES": "5000000",

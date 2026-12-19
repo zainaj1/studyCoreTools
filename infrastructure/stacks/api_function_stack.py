@@ -1,9 +1,10 @@
-"""One independently deployable stack per HTTP API function; routes stay external."""
+"""One independently deployable stack per HTTP API function and its IAM routes."""
 
 import re
 from pathlib import Path
 
-from aws_cdk import ArnFormat, CfnOutput, Duration, RemovalPolicy, Stack
+from aws_cdk import ArnFormat, CfnOutput, Duration, RemovalPolicy, Stack, Token
+from aws_cdk import aws_apigatewayv2 as apigateway
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_logs as logs
@@ -27,13 +28,14 @@ class APIFunctionStack(Stack):
         http_api_stage: str,
         runtime_arn: str | None = None,
         runtime_qualifier: str = "DEFAULT",
+        manage_routes: bool = False,
         code: lambda_.Code | None = None,
         **kwargs,
     ):
         super().__init__(scope, construct_id, **kwargs)
         if function_name not in FUNCTION_NAMES:
             raise ValueError(f"Unsupported API function: {function_name}")
-        if not re.fullmatch(r"[a-z0-9]+", http_api_id):
+        if not Token.is_unresolved(http_api_id) and not re.fullmatch(r"[a-z0-9]+", http_api_id):
             raise ValueError("http_api_id must be the existing HTTP API ID")
         if http_api_stage != "$default" and not re.fullmatch(
             r"[A-Za-z0-9_-]{1,128}", http_api_stage
@@ -112,6 +114,27 @@ class APIFunctionStack(Stack):
                     arn_format=ArnFormat.SLASH_RESOURCE_NAME,
                 ),
             )
+        if manage_routes:
+            integration = apigateway.CfnIntegration(
+                self,
+                "Integration",
+                api_id=http_api_id,
+                integration_type="AWS_PROXY",
+                integration_uri=self.function.function_arn,
+                payload_format_version="2.0",
+                timeout_in_millis=29000,
+            )
+            for label, route in routes:
+                method, path = route.split("/", 1)
+                path = path.replace("users/*/jobs/*", "users/{userId}/jobs/{jobId}")
+                apigateway.CfnRoute(
+                    self,
+                    f"{label}Route",
+                    api_id=http_api_id,
+                    route_key=f"{method} /{path}",
+                    authorization_type="AWS_IAM",
+                    target=f"integrations/{integration.ref}",
+                )
         CfnOutput(self, "FunctionArn", value=self.function.function_arn)
         CfnOutput(self, "FunctionName", value=self.function.function_name)
         CfnOutput(self, "ExecutionRoleArn", value=role.role_arn)

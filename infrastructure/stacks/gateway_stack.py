@@ -52,7 +52,7 @@ class GatewayStack(Stack):
                 authorizer_type="AWS_IAM",
                 protocol_type="MCP",
                 role_arn=role.role_arn,
-                description="StudyCore tools for isolated single-user development",
+                description="StudyCore tools with runtime-bound user and job context",
             )
             gateway_id, gateway_url, gateway_arn = (
                 gateway.attr_gateway_identifier,
@@ -84,6 +84,38 @@ class GatewayStack(Stack):
                 )
             )
         invocation_policy.attach_to_role(role)
+        # Existing gateways may already have a manually managed search target.
+        search_name = (existing or {}).get("web_search_tool_name")
+        if web_search_enabled and not search_name:
+            search = agentcore.CfnGatewayTarget(
+                self,
+                "WebSearch",
+                name="web-search",
+                gateway_identifier=gateway_id,
+                credential_provider_configurations=[
+                    agentcore.CfnGatewayTarget.CredentialProviderConfigurationProperty(
+                        credential_provider_type="GATEWAY_IAM_ROLE"
+                    )
+                ],
+                target_configuration=agentcore.CfnGatewayTarget.TargetConfigurationProperty(
+                    mcp=agentcore.CfnGatewayTarget.McpTargetConfigurationProperty(
+                        connector=agentcore.CfnGatewayTarget.ConnectorTargetConfigurationProperty(
+                            source=agentcore.CfnGatewayTarget.ConnectorSourceProperty(
+                                connector_id="web-search"
+                            ),
+                            configurations=[
+                                agentcore.CfnGatewayTarget.ConnectorConfigurationProperty(
+                                    name="WebSearch", parameter_values={}
+                                )
+                            ],
+                        )
+                    )
+                ),
+            )
+            search.node.add_dependency(invocation_policy)
+            search_name = "web-search___WebSearch"
+        if search_name:
+            CfnOutput(self, "WebSearchToolName", value=search_name)
         root = Path(__file__).resolve().parents[2]
         for tool_name, function in functions.items():
             schema = json.loads((root / "tools" / tool_name / "schema.json").read_text())
