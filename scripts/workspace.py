@@ -40,6 +40,8 @@ def deploy(config_path, stage):
         raise ValueError("Stage must be lowercase letters, digits and hyphens")
     if not config.get("web_search_enabled", True):
         raise ValueError("The Runtime requires web search; remove web_search_enabled=false")
+    if subprocess.run(["docker", "info"], capture_output=True).returncode:
+        raise ValueError("Start Docker: the PDF and figure tools are built as a container image")
     config["stage"] = stage
     config["auth_mode"] = "runtime"
     prefix = f"studycore-{stage}"

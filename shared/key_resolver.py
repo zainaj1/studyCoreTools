@@ -3,7 +3,7 @@
 from pydantic import TypeAdapter
 
 from shared.authorization import AuthorizedJob
-from shared.models import ArtifactType, Identifier, VisualReference
+from shared.models import ArtifactType, Identifier
 from shared.notes.guide import FigureId
 
 ARTIFACT_FILENAMES = {
@@ -54,7 +54,3 @@ class JobKeys:
 
     def figure_manifest(self) -> str:
         return self.prefix + "intermediate/figures/manifest.json"
-
-    def visual(self, reference: VisualReference) -> str:
-        folder = "inputs" if reference.location == "input" else "outputs/visuals"
-        return self.prefix + f"{folder}/{reference.source_id}.{reference.extension}"

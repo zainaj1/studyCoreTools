@@ -1,15 +1,13 @@
-"""Agent-facing contracts and the deterministic renderer's input format."""
+"""Request and response contracts of the tools. The guide format is in shared/notes."""
 
 from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, model_validator
 
-from shared.diagrams import Diagram
 from shared.notes.guide import FigureId
 
 Identifier = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")]
-Text = Annotated[str, StringConstraints(min_length=1, max_length=10000)]
 
 
 class Contract(BaseModel):
@@ -65,55 +63,6 @@ class SaveArtifactRequest(ArtifactRequest):
     )
 
 
-class VisualReference(Contract):
-    location: Literal["input", "output"] = "input"
-    source_id: Identifier
-    extension: Literal["png", "jpg", "jpeg"] = "png"
-    caption: str = Field(default="", max_length=1000)
-
-
-class KeyConcept(Contract):
-    term: Text
-    explanation: Text
-
-
-class GuideTable(Contract):
-    headers: list[Text] = Field(min_length=1, max_length=8)
-    rows: list[list[Text]] = Field(default_factory=list, max_length=200)
-
-    @model_validator(mode="after")
-    def matching_columns(self):
-        if any(len(row) != len(self.headers) for row in self.rows):
-            raise ValueError("Every row must match the header column count")
-        return self
-
-
-class Section(Contract):
-    heading: Text
-    paragraphs: list[Text] = Field(default_factory=list, max_length=50)
-    bullet_points: list[Text] = Field(default_factory=list, max_length=100)
-    key_concepts: list[KeyConcept] = Field(default_factory=list, max_length=50)
-    examples: list[Text] = Field(default_factory=list, max_length=50)
-    tables: list[GuideTable] = Field(default_factory=list, max_length=10)
-    summary: str = Field(default="", max_length=10000)
-    diagrams: list[Diagram] = Field(default_factory=list, max_length=5)
-    visuals: list[VisualReference] = Field(default_factory=list, max_length=5)
-
-
-class StudyGuide(Contract):
-    title: Text
-    introduction: str = Field(default="", max_length=10000)
-    sections: list[Section] = Field(min_length=1, max_length=30)
-    summary: str = Field(default="", max_length=10000)
-    references: list[Text] = Field(default_factory=list, max_length=100)
-
-    @model_validator(mode="after")
-    def bounded_visual_count(self):
-        if sum(len(section.visuals) + len(section.diagrams) for section in self.sections) > 20:
-            raise ValueError("A study guide may contain at most 20 visual references")
-        return self
-
-
 class ArtifactResponse(Contract):
     job_id: str
     artifact_key: str
@@ -143,10 +92,6 @@ class InputSource(Contract):
     size_bytes: int
     etag: str
     version_id: str = ""
-
-
-class PdfRequest(JobRequest):
-    sources: list[InputSource] = Field(default_factory=list, max_length=30)
 
 
 class Box(Contract):

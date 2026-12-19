@@ -9,11 +9,13 @@ To run or deploy the whole project, use the [root README](../README.md).
 ```sh
 make install
 make lint test
-make sample    # offline PDF: build/sample-study-guide.pdf
+make sample    # offline PDFs in build/samples/
 make schemas   # regenerate schemas after changing models
 ```
 
-None of these change AWS resources.
+None of these change AWS resources. Rendering needs Pango: `brew install pango` on a Mac.
+
+Regenerate the drawing references with `UPDATE_GOLDEN=1 make test`, and the [visual gallery](docs/notes-v2/visual_gallery.pdf) with `.venv/bin/python -m scripts.build_gallery`.
 
 ## Layout
 
@@ -21,7 +23,8 @@ None of these change AWS resources.
 | --- | --- |
 | `functions/` | HTTP API Lambdas: `documents` (file links, listing, status) and `invoke_runtime` (starts a job) |
 | `tools/` | Lambdas the agents call through the AgentCore Gateway |
-| `shared/` | Models, S3 keys, authorization, diagrams |
+| `shared/` | Models, S3 keys, authorization |
+| `shared/notes/` | Guide format and drawing library. `make schemas` copies it into the Runtime; never edit the copy |
 | `infrastructure/` | CDK stacks and deployment config |
 | `scripts/workspace.py` | Run and deploy for all four repositories |
 
@@ -33,11 +36,15 @@ None of these change AWS resources.
 | `read_notes` | Read a TXT file |
 | `read_slide` | Get a short-lived link to an image or PDF |
 | `read_artifact`, `save_artifact` | Read or save the JSON files in `intermediate/` |
+| `clean_figures` | Crop and clean figures from photos and slides, or reject poor ones |
 | `generate_pdf` | Render the approved guide to `outputs/study-guide.pdf` |
 
-- Request schemas are in `tools/<name>/schema.json`. The guide format is in [study_guide.schema.json](docs/study_guide.schema.json).
+- Request schemas are in `tools/<name>/schema.json`. The guide format is in [study_guide_v2.schema.json](docs/study_guide_v2.schema.json).
 - The Runtime adds the user and job IDs; models never supply them.
 - `AUTH_MODE` is `runtime` when deployed. Without it, the tools refuse every request.
+
+- `clean_figures` and `generate_pdf` share one container image ([Dockerfile](tools/generate_pdf/Dockerfile)), so deploying needs Docker running. The other tools are ZIP files.
+- A guide can show only images that `clean_figures` wrote. `generate_pdf` checks each one against the hash in `figures/manifest.json` and cannot read uploads.
 
 ## Deployment config
 

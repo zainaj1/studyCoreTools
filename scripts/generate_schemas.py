@@ -11,14 +11,12 @@ from shared.models import (
     JobRequest,
     NotesRequest,
     NotesResponse,
-    PdfRequest,
     PdfResponse,
     ReadArtifactResponse,
     SaveArtifactRequest,
     SaveArtifactResponse,
     SlideRequest,
     SourceTransferResponse,
-    StudyGuide,
 )
 from shared.notes.guide import StudyGuideV2
 
@@ -46,7 +44,7 @@ CONTRACTS = {
         "Crop and clean source figures, or reject the ones that are not good enough to show.",
     ),
     "generate_pdf": (
-        PdfRequest,
+        JobRequest,
         PdfResponse,
         "Render the study_guide artifact as a PDF and return its reference.",
     ),
@@ -110,9 +108,6 @@ def main():
         (ROOT / "tools" / name / "schema.json").write_text(
             json.dumps(tool_schema(name), indent=2) + "\n"
         )
-    (ROOT / "docs" / "study_guide.schema.json").write_text(
-        json.dumps(StudyGuide.model_json_schema(), indent=2) + "\n"
-    )
     (ROOT / "docs" / "study_guide_v2.schema.json").write_text(
         json.dumps(StudyGuideV2.model_json_schema(), indent=2) + "\n"
     )
