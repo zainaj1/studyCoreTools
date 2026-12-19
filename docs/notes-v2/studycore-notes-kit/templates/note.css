@@ -1,0 +1,154 @@
+/* StudyCore note theme v2 — print stylesheet for WeasyPrint.
+   Colour roles are fixed: purple = big ideas/structure, teal = key terms,
+   coral = warnings/questions/check-with-prof. Ink is the only body colour. */
+
+@font-face { font-family: "Caveat"; font-weight: 400; src: url("fonts/caveat-latin-400-normal.woff"); }
+@font-face { font-family: "Caveat"; font-weight: 700; src: url("fonts/caveat-latin-700-normal.woff"); }
+@font-face { font-family: "Nunito"; font-weight: 400; src: url("fonts/nunito-latin-400-normal.woff"); }
+@font-face { font-family: "Nunito"; font-weight: 700; src: url("fonts/nunito-latin-700-normal.woff"); }
+
+:root {
+  --ink: #2C2C2C;
+  --muted: #6B6B6B;
+  --paper: #FFFDF8;
+  --rule: #E7E3DA;
+
+  --purple-50: #EEEDFE; --purple-100: #CECBF6; --purple-200: #AFA9EC; --purple-600: #534AB7; --purple-800: #3C3489;
+  --teal-50: #E1F5EE;   --teal-100: #9FE1CB;   --teal-400: #1D9E75;   --teal-800: #085041;
+  --coral-50: #FAECE7;  --coral-100: #F5C4B3;  --coral-400: #D85A30;  --coral-800: #712B13;
+  --amber-50: #FAEEDA;  --amber-400: #BA7517;  --amber-800: #633806;
+}
+
+@page {
+  size: Letter;
+  margin: 16mm 14mm 16mm 14mm;
+  background: var(--paper);
+  @bottom-left  { content: string(doctitle); font: 9pt "Nunito"; color: #9A9A9A; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 9pt "Nunito"; color: #9A9A9A; }
+}
+
+html { font-family: "Nunito", sans-serif; font-size: 10.5pt; line-height: 1.5; color: var(--ink); }
+body { margin: 0; }
+.hand { font-family: "Caveat", cursive; }
+
+/* ---------- Header ---------- */
+.doc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12pt; }
+.doc-title { string-set: doctitle content(); font-family: "Caveat"; font-weight: 700; font-size: 34pt; line-height: 1.05;
+             background: linear-gradient(transparent 45%, var(--purple-100) 45%, var(--purple-100) 90%, transparent 90%);
+             padding: 0 6pt; margin: 0; display: inline; }
+.doc-sub   { color: var(--muted); margin-top: 6pt; }
+.doc-meta  { text-align: right; font-size: 9pt; color: var(--muted); white-space: nowrap; }
+
+.legend { margin: 10pt 0 4pt; font-size: 8.5pt; color: var(--muted); }
+.chip { display: inline-block; padding: 1pt 7pt; border-radius: 8pt; margin-right: 4pt; }
+.chip.purple { background: var(--purple-100); color: var(--purple-800); }
+.chip.teal   { background: var(--teal-100);   color: var(--teal-800); }
+.chip.coral  { background: var(--coral-100);  color: var(--coral-800); }
+.chip.web    { background: var(--amber-50);   color: var(--amber-800); border: 0.6pt dashed var(--amber-400); }
+
+/* ---------- TL;DR ---------- */
+.tldr { margin: 12pt 0 4pt; padding: 8pt 12pt; border-radius: 10pt; background: var(--purple-50);
+        border: 1.2pt solid var(--purple-200); color: var(--purple-800); }
+.tldr .label { font-family: "Caveat"; font-weight: 700; font-size: 16pt; margin-right: 6pt; }
+
+/* ---------- Sections (Cornell layout: cue column + main) ---------- */
+.section { margin-top: 16pt; }
+.section::after { content: ""; display: block; clear: both; }
+.section + .section { border-top: 0.6pt dashed var(--rule); padding-top: 12pt; }
+.cue { float: left; width: 88pt; margin-left: -112pt; padding-right: 8pt;
+       font-size: 9pt; color: var(--coral-800); }
+.cue .cue-label { font-family: "Caveat"; font-weight: 700; font-size: 13pt; color: var(--coral-400); }
+.cue p { margin: 0 0 6pt; }
+.main { margin-left: 100pt; padding-left: 12pt; border-left: 1.5pt solid var(--coral-100); }
+/* Cue column is a float and .main flows normally, so long sections break across pages cleanly. */
+
+.sec-start { break-inside: avoid; }
+.sec-head { margin-bottom: 4pt; }
+.sec-title { font-family: "Caveat"; font-weight: 700; font-size: 21pt; color: var(--purple-800); line-height: 1.1;
+             border-bottom: 2.5pt solid var(--purple-200); display: inline-block; padding-right: 4pt; }
+.sec-icon { display: inline-block; width: 15pt; height: 15pt; vertical-align: -2pt; margin-right: 3pt; color: var(--purple-600); }
+.sec-icon svg { width: 15pt; height: 15pt; }
+.sec-summary { color: var(--muted); font-style: italic; margin: 2pt 0 6pt; }
+
+h3.sub { font-weight: 700; font-size: 11pt; margin: 10pt 0 3pt; break-after: avoid; }
+
+/* ---------- Bullets: symbol says what the line is ---------- */
+ul.bullets { list-style: none; padding: 0; margin: 4pt 0; }
+ul.bullets li { position: relative; padding-left: 16pt; margin: 2pt 0; }
+ul.bullets li::before { position: absolute; left: 2pt; color: var(--purple-600); font-weight: 700; }
+li.fact::before     { content: "•"; }
+li.result::before   { content: "→"; }
+li.question::before { content: "?"; color: var(--coral-400) !important; }
+li.exam::before     { content: "★"; color: var(--amber-400) !important; }
+li.example::before  { content: "e.g."; font-size: 7.5pt; left: 0 !important; top: 1.5pt; }
+li.level-2 { margin-left: 16pt; }
+li.level-3 { margin-left: 32pt; }
+
+.term { background: var(--teal-100); color: var(--teal-800); padding: 0 3pt; border-radius: 3pt; }
+.src { font-size: 7pt; color: #8A8A8A; vertical-align: 1pt; margin-left: 3pt; white-space: nowrap; }
+.src.web { color: var(--amber-400); }
+
+/* ---------- Definition ---------- */
+.definition { margin: 6pt 0; padding: 5pt 10pt; background: var(--teal-50); border-left: 3pt solid var(--teal-400);
+              border-radius: 0; break-inside: avoid; color: var(--teal-800); }
+.definition .dterm { font-weight: 700; }
+.definition .dex { font-size: 9pt; margin-top: 2pt; }
+
+/* ---------- Callouts: shape signals type ---------- */
+.callout { margin: 8pt 0; padding: 6pt 10pt; break-inside: avoid; }
+.callout .ctitle { font-family: "Caveat"; font-weight: 700; font-size: 14pt; line-height: 1.1; }
+.callout.tip, .callout.memory { border: 1.5pt dashed var(--teal-400); border-radius: 14pt; background: var(--teal-50); color: var(--teal-800); }
+.callout.side_note { border: 1.5pt dotted var(--purple-200); border-radius: 14pt; color: var(--purple-800); }
+.callout.warning { border-left: 4pt solid var(--coral-400); border-radius: 0; background: var(--coral-50); color: var(--coral-800); }
+.callout.check_with_prof { border: 1.5pt solid var(--coral-400); border-radius: 6pt; background: #fff; color: var(--coral-800); }
+.callout-row { display: flex; gap: 10pt; }
+.callout-row > .callout { flex: 1; }
+
+/* ---------- Tables ---------- */
+table.compare { width: 100%; border-collapse: collapse; margin: 6pt 0; font-size: 9.5pt; break-inside: avoid; }
+table.compare th, table.compare td { border: 1pt solid var(--ink); padding: 3pt 6pt; text-align: left; vertical-align: top; }
+table.compare thead th { background: var(--purple-50); color: var(--purple-800); }
+table.compare tbody th { font-weight: 700; background: #FAF8F2; }
+.table-caption { font-size: 8.5pt; color: var(--muted); }
+
+/* ---------- Steps ---------- */
+ol.steps { counter-reset: step; list-style: none; padding: 0; margin: 6pt 0; }
+ol.steps li { counter-increment: step; position: relative; padding-left: 22pt; margin: 4pt 0; break-inside: avoid; }
+ol.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 15pt; height: 15pt; border-radius: 8pt;
+                      border: 1.2pt solid var(--purple-600); color: var(--purple-800); font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 15pt; }
+
+/* ---------- Formula ---------- */
+.formula { margin: 8pt auto; padding: 6pt 12pt; border: 1.5pt solid var(--ink); border-radius: 4pt; text-align: center;
+           font-size: 12pt; break-inside: avoid; width: fit-content; }
+.formula .flabel { display: block; font-size: 8.5pt; color: var(--muted); }
+
+/* ---------- Visuals (SVG from the visual library) ---------- */
+figure.visual { margin: 10pt 0; text-align: center; break-inside: avoid; }
+figure.visual svg { max-width: 100%; height: auto; }
+figure.visual.half { width: 48%; display: inline-block; vertical-align: top; }
+figure.visual figcaption { font-family: "Caveat"; font-size: 13pt; color: var(--muted); margin-top: 2pt; }
+
+/* ---------- Takeaways / summary / quiz ---------- */
+.takeaways { margin: 8pt 0; padding: 6pt 10pt; background: var(--amber-50); border-radius: 8pt; color: var(--amber-800); break-inside: avoid; }
+.takeaways .ctitle { font-family: "Caveat"; font-weight: 700; font-size: 14pt; }
+.takeaways ul { margin: 2pt 0 0; padding-left: 14pt; }
+
+.summary { margin: 20pt 0 0; padding: 8pt 12pt; border: 4pt double var(--purple-600); border-radius: 8pt; background: var(--purple-50); color: var(--purple-800); break-inside: avoid; }
+.summary .ctitle { font-family: "Caveat"; font-weight: 700; font-size: 18pt; }
+
+.quiz { margin-top: 22pt; }
+.quiz h2, .sources h2 { font-family: "Caveat"; font-weight: 700; font-size: 22pt; color: var(--purple-800); margin: 0 0 6pt;
+                        border-bottom: 2.5pt solid var(--purple-200); display: inline-block; }
+.quiz ol { padding-left: 16pt; }
+.quiz li { margin: 6pt 0; break-inside: avoid; }
+.quiz .answer { color: var(--teal-800); font-size: 9.5pt; margin-top: 2pt; }
+.quiz .answer::before { content: "Answer: "; font-weight: 700; }
+
+.sources { margin-top: 18pt; font-size: 8.5pt; color: var(--muted); }
+.sources table { border-collapse: collapse; width: 100%; }
+.sources td { padding: 2pt 4pt; border-bottom: 0.5pt solid var(--rule); vertical-align: top; word-break: break-all; }
+.sources td:first-child { white-space: nowrap; color: var(--ink); width: 34pt; }
+
+/* ---------- Cleaned slide figures (never raw phone photos) ---------- */
+.slide-frame { display: inline-block; padding: 4pt; background: #fff; border: 1pt solid var(--rule); border-radius: 6pt; }
+.slide-frame img { display: block; max-width: 100%; max-height: 190pt; border-radius: 3pt; }
