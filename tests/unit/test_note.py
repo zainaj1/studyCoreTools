@@ -17,7 +17,7 @@ from weasyprint.urls import FatalURLFetchingError
 
 from shared.handler import handle
 from shared.key_resolver import JobKeys
-from shared.models import FiguresRequest, PdfRequest, SaveArtifactRequest
+from shared.models import FiguresRequest, JobRequest, SaveArtifactRequest
 from shared.notes.guide import StudyGuideV2
 from shared.source_names import source_id_for
 from tests.fixtures.photos import encoded, photo
@@ -193,7 +193,7 @@ def test_cleaned_figure_is_rendered_end_to_end(deps):
         artifact_type="study_guide", content=guide_with_figure(),
     )  # fmt: skip
     assert saved["status"] == "saved"
-    assert call(deps, "generate_pdf", PdfRequest, generate_pdf)["status"] == "generated"
+    assert call(deps, "generate_pdf", JobRequest, generate_pdf)["status"] == "generated"
     pages = PdfReader(BytesIO(deps.storage.objects[keys.pdf()][0])).pages
     assert len({image.data for page in pages for image in page.images}) == 1
 
@@ -211,7 +211,7 @@ def test_any_other_image_is_rejected(deps, problem):
         deps.storage.write_json(keys.figure_manifest(), {"figures": figures}, 10_000)
     call(deps, "save_artifact", SaveArtifactRequest, save_artifact,
          artifact_type="study_guide", content=guide_with_figure())  # fmt: skip
-    result = call(deps, "generate_pdf", PdfRequest, generate_pdf)
+    result = call(deps, "generate_pdf", JobRequest, generate_pdf)
     assert result["error"]["code"] == "invalid_content"
     assert keys.pdf() not in deps.storage.objects
 

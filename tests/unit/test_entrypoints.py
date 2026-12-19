@@ -7,8 +7,6 @@ import pytest
 from scripts.generate_schemas import CONTRACTS
 from shared.authorization import DenyAuthorizer
 from shared.config import Settings
-from shared.exceptions import ToolError
-from shared.models import StudyGuide
 
 
 @pytest.mark.parametrize("name", CONTRACTS)
@@ -39,25 +37,3 @@ def test_settings_read_environment(monkeypatch):
     settings = Settings.from_env()
     assert settings.max_response_bytes == 3000
     assert settings.auth_mode == "deny"
-
-
-def test_pdf_many_pages(guide):
-    from io import BytesIO
-
-    from pypdf import PdfReader
-
-    from tools.generate_pdf.renderer import render_pdf
-
-    guide["sections"][0]["paragraphs"] = ["Cell biology. " * 150] * 20
-    pdf = render_pdf(StudyGuide.model_validate(guide), lambda reference: b"", 1_000_000)
-    reader = PdfReader(BytesIO(pdf))
-    assert len(reader.pages) > 1
-    assert f"Page {len(reader.pages)}" in reader.pages[-1].extract_text()
-
-
-def test_renderer_rejects_invalid_image(guide):
-    from tools.generate_pdf.renderer import render_pdf
-
-    guide["sections"][0]["visuals"] = [{"source_id": "slide-01"}]
-    with pytest.raises(ToolError, match="valid bounded PNG"):
-        render_pdf(StudyGuide.model_validate(guide), lambda reference: b"not an image", 100_000)

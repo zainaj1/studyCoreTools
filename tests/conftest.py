@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from shared.authorization import FixtureAuthorizer
@@ -49,20 +52,4 @@ def deps():
 
 @pytest.fixture
 def guide():
-    return {
-        "title": "Cells",
-        "introduction": "A study guide",
-        "sections": [
-            {
-                "heading": "Cell structure",
-                "paragraphs": ["Cells contain organelles."],
-                "bullet_points": ["Membranes control transport"],
-                "key_concepts": [{"term": "Nucleus", "explanation": "Contains DNA"}],
-                "examples": ["Compare animal and plant cells"],
-                "tables": [{"headers": ["Part", "Function"], "rows": [["Nucleus", "Stores DNA"]]}],
-                "summary": "Structure supports function",
-            }
-        ],
-        "summary": "Review the organelles",
-        "references": ["Synthetic test notes"],
-    }
+    return json.loads((Path(__file__).parent / "fixtures/guides/photosynthesis.json").read_text())

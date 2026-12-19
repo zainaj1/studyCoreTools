@@ -8,7 +8,7 @@ from shared.authorization import (
 )
 from shared.exceptions import ToolError
 from shared.key_resolver import JobKeys
-from shared.models import ArtifactType, VisualReference
+from shared.models import ArtifactType
 from tests.constants import OTHER_USER_ID, USER_ID
 
 
@@ -37,8 +37,7 @@ def test_cross_user_and_unknown_jobs_denied():
         DenyAuthorizer().authorize("owned-job")
 
 
-def test_visual_cannot_escape_job():
+@pytest.mark.parametrize("figure_id", ["../../other", "S1", "S1.1/../x", "https://example.com"])
+def test_figure_cannot_escape_job(figure_id):
     with pytest.raises(ValidationError):
-        VisualReference(source_id="../../other")
-    with pytest.raises(ValidationError):
-        VisualReference(source_id="slide", location="https://example.com")
+        JobKeys(AuthorizedJob(USER_ID, "test-job")).figure(figure_id)

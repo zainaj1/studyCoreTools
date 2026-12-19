@@ -11,39 +11,6 @@
       "user_id": {
         "type": "string",
         "description": "User UUID injected by the trusted runtime, never model-selected"
-      },
-      "sources": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "source_id": {
-              "type": "string"
-            },
-            "file_name": {
-              "type": "string"
-            },
-            "content_type": {
-              "type": "string"
-            },
-            "size_bytes": {
-              "type": "integer"
-            },
-            "etag": {
-              "type": "string"
-            },
-            "version_id": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "source_id",
-            "file_name",
-            "content_type",
-            "size_bytes",
-            "etag"
-          ]
-        }
       }
     },
     "required": [

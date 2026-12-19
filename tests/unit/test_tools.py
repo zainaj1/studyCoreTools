@@ -1,8 +1,8 @@
+import json
 from io import BytesIO
 from types import SimpleNamespace
 
 import pytest
-from PIL import Image
 from pypdf import PdfReader
 
 from shared.handler import handle
@@ -155,7 +155,7 @@ def test_slide_metadata_and_ambiguity(deps):
 
 
 def test_generate_pdf_deterministic_and_safe_markup(deps, guide):
-    guide["sections"][0]["paragraphs"].append('<img src="https://example.com/private.png"/>')
+    guide["subtitle"] = '<img src="https://example.com/private.png"/>'
     saved = call(
         deps,
         "save_artifact",
@@ -169,32 +169,33 @@ def test_generate_pdf_deterministic_and_safe_markup(deps, guide):
     pdf, mime = deps.storage.objects[generated["artifact_key"]]
     assert mime == "application/pdf" and pdf.startswith(b"%PDF-")
     text = "".join(page.extract_text() for page in PdfReader(BytesIO(pdf)).pages)
-    assert "Cells" in text and "Page 1" in text and "https://example.com/private.png" in text
+    assert "https://example.com/private.png" in text
     call(deps, "generate_pdf", JobRequest, generate_pdf)
     assert deps.storage.objects[generated["artifact_key"]][0] == pdf
-
-
-def test_pdf_with_validated_image_and_limit(deps, guide):
-    image = BytesIO()
-    Image.new("RGB", (40, 40), "blue").save(image, format="PNG")
-    key = JobKeys(deps.authorizer.authorize("test-job")).slide_candidates("slide-01")[0]
-    deps.storage.objects[key] = (image.getvalue(), "image/png")
-    guide["sections"][0]["visuals"] = [{"source_id": "slide-01", "caption": "Diagram"}]
-    call(
-        deps,
-        "save_artifact",
-        SaveArtifactRequest,
-        save_artifact,
-        artifact_type="study_guide",
-        content=guide,
-    )
-    assert "error" not in call(deps, "generate_pdf", JobRequest, generate_pdf)
     deps.settings.max_pdf_bytes = 1024
     assert call(deps, "generate_pdf", JobRequest, generate_pdf)["error"]["code"] == "size_limit"
 
 
+@pytest.mark.parametrize("version", [None, "1.0"])
+def test_old_guides_are_rejected(deps, guide, version):
+    """The v1 format is gone: neither saved nor rendered."""
+    old = {"title": "Cells", "introduction": "x", "sections": [], "summary": "x"}
+    for content in (old, guide):
+        content = {**content, "schema_version": version} if version else dict(content)
+        if not version:
+            content.pop("schema_version", None)
+        args = {"artifact_type": "study_guide", "content": content}
+        saved = call(deps, "save_artifact", SaveArtifactRequest, save_artifact, **args)
+        assert saved["error"]["code"] == "invalid_content"
+        key = JobKeys(deps.authorizer.authorize("test-job")).artifact("study_guide")
+        deps.storage.objects[key] = (json.dumps(content).encode(), "application/json")
+        rendered = call(deps, "generate_pdf", JobRequest, generate_pdf)
+        assert rendered["error"]["code"] == "invalid_content"
+        deps.storage.objects.clear()
+
+
 def test_invalid_study_guide_and_external_reference(deps, guide):
-    guide["sections"][0]["visuals"] = [{"source_id": "https://example.com/image.png"}]
+    guide["sections"][0]["image"] = "https://example.com/image.png"
     assert (
         call(
             deps,

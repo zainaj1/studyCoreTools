@@ -1,22 +1,20 @@
-"""Render the sample guides offline, for a quick look at the template."""
+"""Render the sample guides offline, with a figure cropped from a synthetic phone photo."""
 
 import json
-from io import BytesIO
 from pathlib import Path
 
-from PIL import Image
-
+from shared.models import Box
 from shared.notes.guide import StudyGuideV2
-from shared.notes.visuals.canvas import PAPER
+from tests.fixtures.photos import encoded, photo
+from tools.clean_figures.cleanup import clean_figure
 from tools.generate_pdf.note import render_note
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def placeholder(figure_id):
-    output = BytesIO()
-    Image.new("RGB", (640, 420), PAPER).save(output, "JPEG")
-    return output.getvalue()
+def sample_figure(figure_id):
+    image, box = photo()
+    return clean_figure(encoded(image), "image/jpeg", 1, Box(**box))[0]
 
 
 def main():
@@ -25,7 +23,7 @@ def main():
     for source in sorted((ROOT / "tests" / "fixtures" / "guides").glob("*.json")):
         guide = StudyGuideV2.model_validate(json.loads(source.read_text()))
         target = folder / f"{source.stem}.pdf"
-        target.write_bytes(render_note(guide, placeholder))
+        target.write_bytes(render_note(guide, sample_figure))
         print(target.relative_to(ROOT))
 
 

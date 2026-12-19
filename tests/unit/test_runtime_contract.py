@@ -7,9 +7,8 @@ from shared.config import Settings
 from shared.dependencies import Dependencies
 from shared.exceptions import ToolError
 from shared.handler import handle
-from shared.models import JobRequest, NotesRequest, PdfRequest, SlideRequest
+from shared.models import JobRequest, NotesRequest, SlideRequest
 from shared.storage import ObjectMetadata, S3Storage
-from tools.generate_pdf.service import execute as generate_pdf
 from tools.list_inputs.service import execute as list_inputs
 from tools.read_notes.service import execute as read_notes
 from tools.read_slide.service import execute as read_slide
@@ -104,18 +103,6 @@ def test_storage_passes_version_conditions_to_sdk():
         "IfMatch": "etag",
         "VersionId": "v1",
     }
-
-
-def test_pdf_renderer_rejects_visual_outside_snapshot(guide):
-    deps = dependencies()
-    guide["sections"][0]["visuals"] = [
-        {"location": "input", "source_id": SOURCE, "extension": "png"}
-    ]
-    deps.storage.read_json.return_value = guide
-    request = PdfRequest(job_id=JOB, user_id=USER)
-    with pytest.raises(ToolError):
-        generate_pdf(request, deps.authorizer.authorize(JOB, USER), deps)
-    deps.storage.write_binary.assert_not_called()
 
 
 @pytest.mark.parametrize(
