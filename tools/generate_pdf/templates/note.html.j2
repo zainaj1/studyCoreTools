@@ -112,14 +112,24 @@
 
 <div class="summary"><div class="ctitle">Summary</div>{{ guide.summary.text | rich }}{{ guide.summary.claims | cite }}</div>
 
+{% macro question(item) %}<li>{{ item.question | rich }}<div class="answer">{{ item.answer | rich }}{{ item.claims | cite }}</div></li>{% endmacro -%}
+{% macro source_line(source) %}<p><b>[{{ source.key }}]</b>{{ source.label }}</p>{% endmacro -%}
+
+{# Each heading shares a block with its first entry, so a page never ends with a lone heading. #}
 <section class="quiz">
+  <div class="keep">
   <h2>Test yourself</h2>
-  <ol>{% for item in guide.self_quiz %}<li>{{ item.question | rich }}<div class="answer">{{ item.answer | rich }}{{ item.claims | cite }}</div></li>{% endfor %}</ol>
+  <ol>{{ question(guide.self_quiz[0]) }}</ol>
+  </div>
+  <ol style="counter-reset: list-item 1">{% for item in guide.self_quiz[1:] %}{{ question(item) }}{% endfor %}</ol>
 </section>
 
 <section class="sources">
+  <div class="keep">
   <h2>Sources</h2>
-  <table>{% for source in guide.sources %}<tr><td>[{{ source.key }}]</td><td>{{ source.label }}</td></tr>{% endfor %}</table>
+  {% for source in guide.sources[:1] %}{{ source_line(source) }}{% endfor %}
+  </div>
+  {% for source in guide.sources[1:] %}{{ source_line(source) }}{% endfor %}
 </section>
 
 </body>
