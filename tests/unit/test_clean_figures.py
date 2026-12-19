@@ -2,6 +2,7 @@ import hashlib
 import json
 from io import BytesIO
 
+import cv2
 import numpy as np
 import pytest
 from PIL import Image
@@ -10,6 +11,7 @@ from shared.handler import handle
 from shared.key_resolver import JobKeys
 from shared.models import Box, FiguresRequest
 from shared.source_names import source_id_for
+from tests.fixtures import photos
 from tests.fixtures.photos import FIGURE, SLIDE, encoded, photo, slide_image
 from tools.clean_figures.cleanup import FigureRejected, clean_figure
 from tools.clean_figures.service import execute
@@ -49,6 +51,40 @@ def test_room_around_the_slide_is_never_included():
     figure = clean(*photo(angle=0.09))
     border = np.concatenate([figure[:6], figure[-6:]]).reshape(-1, 3)
     assert np.percentile(border, 1) > 150
+
+
+@pytest.mark.parametrize(
+    "shift", [(0, 0, 0.02, 0.14), (-0.06, -0.05, 0, -0.02), (0.05, 0.04, 0.03, 0.05)]
+)
+def test_rough_box_still_gives_the_straight_picture(shift):
+    image, box = photo()
+    moved = zip(box, shift, strict=True)
+    rough = clean(image, {side: box[side] + change for side, change in moved})
+    left, top, right, bottom = FIGURE
+    assert rough.shape[1] / rough.shape[0] == pytest.approx(
+        (right - left) / (bottom - top), abs=0.08
+    )
+    border = np.concatenate([rough[:4], rough[-4:]]).reshape(-1, 3)
+    assert border.min() > 150  # Slide background, not the room or the title.
+
+
+@pytest.mark.parametrize(("blur", "accepted"), [(0, True), (2.5, False)])
+def test_soft_photograph_is_judged_by_the_text_around_it(monkeypatch, blur, accepted):
+    slide = slide_image().copy()
+    left, top, right, bottom = FIGURE
+    noise = np.random.default_rng(2).normal(0, 1, (bottom - top, right - left)).astype(np.float32)
+    soft = cv2.GaussianBlur(noise, (0, 0), 9)
+    soft = 130 + 70 * soft / np.abs(soft).max()
+    slide[top:bottom, left:right] = soft[..., None] * np.array([1.0, 0.8, 0.9])
+    monkeypatch.setattr(photos, "slide_image", lambda: slide)
+    image, box = photo(blur=blur)
+    if accepted:
+        figure = clean(image, box)
+        assert figure.shape[1] > 300
+        assert figure[2:5, 50:-50].mean() > 225  # The warm light is gone: bare slide is white.
+    else:
+        with pytest.raises(FigureRejected, match="blurry"):
+            clean(image, box)
 
 
 @pytest.mark.parametrize(
