@@ -10,10 +10,19 @@ from infrastructure.stacks.gateway_stack import GatewayStack
 from infrastructure.stacks.storage_stack import StorageStack
 from infrastructure.stacks.tools_stack import ToolStack
 from scripts.generate_schemas import CONTRACTS, tool_schema
+from scripts.package_lambdas import IMAGE_TOOL_NAMES
+
+
+@pytest.fixture
+def image_folder(tmp_path):
+    folder = tmp_path / "image"
+    folder.mkdir()
+    (folder / "Dockerfile").write_text("FROM scratch")
+    return folder
 
 
 @pytest.mark.parametrize("tool_name", CONTRACTS)
-def test_runtime_tools_have_only_their_job_file_permissions(tmp_path, tool_name):
+def test_runtime_tools_have_only_their_job_file_permissions(tmp_path, image_folder, tool_name):
     app = App(outdir=str(tmp_path / "cdk"))
     stack = ToolStack(
         app,
@@ -24,6 +33,7 @@ def test_runtime_tools_have_only_their_job_file_permissions(tmp_path, tool_name)
         auth_mode="runtime",
         env=Environment(account="111122223333", region="us-east-2"),
         code=lambda_.Code.from_inline("def handler(event, context): pass"),
+        image_folder=image_folder,
     )
     template = Template.from_stack(stack)
     function = next(iter(template.find_resources("AWS::Lambda::Function").values()))
@@ -41,10 +51,15 @@ def test_runtime_tools_have_only_their_job_file_permissions(tmp_path, tool_name)
         assert "intermediate/extractions/*.json" in policies
     if tool_name == "clean_figures":
         assert "inputs/*.JpG" in policies and "outputs/" not in policies
-    # Only the cleanup tool can create a figure that the renderer will trust.
-    assert ("intermediate/figures/*" in policies) == (tool_name == "clean_figures")
+    # Only the cleanup tool can create a figure, and only the renderer can read it.
+    assert ("intermediate/figures/*" in policies) == (tool_name in IMAGE_TOOL_NAMES)
     if tool_name == "generate_pdf":
-        assert "outputs/study-guide.pdf" in policies
+        assert "outputs/study-guide.pdf" in policies and "inputs/" not in policies
+        assert function["Properties"]["FunctionName"] == "studycore-test-render-pdf"
+        statements = next(iter(template.find_resources("AWS::IAM::Policy").values()))
+        for statement in statements["Properties"]["PolicyDocument"]["Statement"]:
+            if statement["Action"] == "s3:PutObject":
+                assert "figures" not in json.dumps(statement["Resource"])
     if tool_name == "read_notes":
         assert "inputs/*.TXT" in policies and "inputs/*.TxT" in policies
     if tool_name == "read_slide":
@@ -56,7 +71,7 @@ def test_generated_schemas_are_current():
         assert json.loads(Path(f"tools/{name}/schema.json").read_text()) == tool_schema(name)
 
 
-def test_synthesize_security_and_gateway(tmp_path):
+def test_synthesize_security_and_gateway(tmp_path, image_folder):
     app = App(outdir=str(tmp_path / "cdk"))
     env = Environment(account="111122223333", region="us-east-2")
     storage = StorageStack(app, "storage", env=env)
@@ -71,6 +86,7 @@ def test_synthesize_security_and_gateway(tmp_path):
             bucket=storage.bucket,
             env=env,
             code=lambda_.Code.from_inline("def handler(event, context): pass"),
+            image_folder=image_folder,
         )
         functions[name] = stack.function
         stacks[name] = stack
@@ -86,8 +102,15 @@ def test_synthesize_security_and_gateway(tmp_path):
         template = Template.from_stack(stack)
         template.has_resource_properties(
             "AWS::Lambda::Function",
-            {"Runtime": "python3.12", "Environment": {"Variables": {"AUTH_MODE": "runtime"}}},
+            {"Environment": {"Variables": {"AUTH_MODE": "runtime"}}},
         )
+        function = next(iter(template.find_resources("AWS::Lambda::Function").values()))
+        if name in IMAGE_TOOL_NAMES:
+            properties = function["Properties"]
+            assert properties["PackageType"] == "Image" and properties["Architectures"] == ["arm64"]
+            assert properties["ImageConfig"]["Command"] == [f"tools.{name}.handler.lambda_handler"]
+        else:
+            assert function["Properties"]["Runtime"] == "python3.12"
         policies = json.dumps(template.find_resources("AWS::IAM::Policy"))
         assert "s3:*" not in policies
         if name.startswith("read_"):

@@ -8,7 +8,7 @@ from infrastructure.stacks.api_function_stack import APIFunctionStack
 from infrastructure.stacks.gateway_stack import GatewayStack
 from infrastructure.stacks.http_api_stack import HttpApiStack
 from infrastructure.stacks.storage_stack import StorageStack
-from infrastructure.stacks.tools_stack import ToolStack
+from infrastructure.stacks.tools_stack import ToolStack, function_suffix
 from shared.authorization import AuthorizedJob
 
 
@@ -43,7 +43,7 @@ def main():
     ):
         stack = ToolStack(
             app,
-            f"{prefix}-{name.replace('_', '-')}",
+            f"{prefix}-{function_suffix(name)}",
             env=env,
             tool_name=name,
             prefix=prefix,

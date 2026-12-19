@@ -2,12 +2,14 @@ from itertools import product
 from pathlib import Path
 
 from aws_cdk import CfnOutput, Duration, RemovalPolicy, Stack
+from aws_cdk import aws_ecr_assets as ecr_assets
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk import aws_logs as logs
 from aws_cdk import aws_s3 as s3
 from constructs import Construct
 
+from scripts.package_lambdas import IMAGE, IMAGE_TOOL_NAMES
 from shared.key_resolver import ARTIFACT_FILENAMES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +22,11 @@ def extension_patterns(extensions):
         for extension in extensions
         for letters in product(*[(letter.lower(), letter.upper()) for letter in extension])
     ]
+
+
+def function_suffix(tool_name):
+    """Lambda cannot turn a ZIP function into an image, so the new renderer has a new name."""
+    return "render-pdf" if tool_name == "generate_pdf" else tool_name.replace("_", "-")
 
 
 class ToolStack(Stack):
@@ -35,6 +42,7 @@ class ToolStack(Stack):
         bucket: s3.IBucket | str,
         auth_mode: str = "runtime",
         code: lambda_.Code | None = None,
+        image_folder: Path = ROOT / "build" / IMAGE,
         **kwargs,
     ):
         super().__init__(scope, construct_id, **kwargs)
@@ -42,7 +50,7 @@ class ToolStack(Stack):
             raise ValueError("auth_mode must be deny or runtime")
         if isinstance(bucket, str):
             bucket = s3.Bucket.from_bucket_name(self, "ExistingDocuments", bucket)
-        function_name = f"{prefix}-{tool_name.replace('_', '-')}"
+        function_name = f"{prefix}-{function_suffix(tool_name)}"
         log_group = logs.LogGroup(
             self,
             "Logs",
@@ -85,11 +93,7 @@ class ToolStack(Stack):
             writes.append(job_prefix + "intermediate/figures/*")
         elif tool_name == "generate_pdf":
             reads.append(job_prefix + "intermediate/study-guide.json")
-            reads.extend(
-                job_prefix + f"{folder}/*.{extension}"
-                for folder in ("inputs", "outputs/visuals")
-                for extension in ("png", "jpg", "jpeg")
-            )
+            reads.append(job_prefix + "intermediate/figures/*")
             writes.append(job_prefix + "outputs/study-guide.pdf")
         for action, keys in (("s3:GetObject", reads), ("s3:PutObject", writes)):
             if keys:
@@ -111,24 +115,12 @@ class ToolStack(Stack):
                     conditions={"StringLike": {"s3:prefix": list_prefixes}},
                 )
             )
-        if code is None:
-            asset = ROOT / "build" / f"{tool_name}.zip"
-            if not asset.is_file():
-                raise ValueError(f"Missing {asset.name}; run make package before synthesis")
-            code = lambda_.Code.from_asset(str(asset))
-        self.function = lambda_.Function(
-            self,
-            "Function",
-            function_name=function_name,
-            runtime=lambda_.Runtime.PYTHON_3_12,
-            architecture=lambda_.Architecture.X86_64,
-            handler=f"tools.{tool_name}.handler.lambda_handler",
-            code=code,
-            role=role,
-            log_group=log_group,
-            memory_size=1024 if tool_name == "generate_pdf" else 256,
-            timeout=Duration.seconds(90 if tool_name == "generate_pdf" else 30),
-            environment={
+        handler = f"tools.{tool_name}.handler.lambda_handler"
+        settings = {
+            "function_name": function_name,
+            "role": role,
+            "log_group": log_group,
+            "environment": {
                 "BUCKET_NAME": bucket.bucket_name,
                 "AUTH_MODE": auth_mode,
                 "MAX_RESPONSE_BYTES": "200000",
@@ -136,7 +128,38 @@ class ToolStack(Stack):
                 "MAX_IMAGE_BYTES": "5000000",
                 "MAX_PDF_BYTES": "10000000",
             },
-        )
+        }
+        if tool_name in IMAGE_TOOL_NAMES:
+            if not (image_folder / "Dockerfile").is_file():
+                raise ValueError(f"Missing {image_folder.name}; run make package before synthesis")
+            self.function = lambda_.DockerImageFunction(
+                self,
+                "Function",
+                code=lambda_.DockerImageCode.from_image_asset(
+                    str(image_folder), cmd=[handler], platform=ecr_assets.Platform.LINUX_ARM64
+                ),
+                architecture=lambda_.Architecture.ARM_64,
+                memory_size=2048,
+                timeout=Duration.seconds(90),
+                **settings,
+            )
+        else:
+            if code is None:
+                asset = ROOT / "build" / f"{tool_name}.zip"
+                if not asset.is_file():
+                    raise ValueError(f"Missing {asset.name}; run make package before synthesis")
+                code = lambda_.Code.from_asset(str(asset))
+            self.function = lambda_.Function(
+                self,
+                "Function",
+                runtime=lambda_.Runtime.PYTHON_3_12,
+                architecture=lambda_.Architecture.X86_64,
+                handler=handler,
+                code=code,
+                memory_size=256,
+                timeout=Duration.seconds(30),
+                **settings,
+            )
         CfnOutput(self, "FunctionArn", value=self.function.function_arn)
         CfnOutput(self, "FunctionName", value=self.function.function_name)
         CfnOutput(self, "BucketName", value=bucket.bucket_name)

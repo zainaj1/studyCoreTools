@@ -1,0 +1,649 @@
+{
+  "schema_version": "2.0",
+  "title": "Membrane transport",
+  "subtitle": "How cells move water and solutes",
+  "course": "BIO 110 · Lecture 4",
+  "date": "Oct 2, 2026",
+  "tldr": {
+    "text": "The **cell membrane** lets small nonpolar molecules through and controls everything else. Passive transport follows the gradient for free; active transport spends ATP to go against it.",
+    "claims": [
+      "c1",
+      "c4",
+      "c9"
+    ]
+  },
+  "sections": [
+    {
+      "id": "sec1",
+      "title": "The membrane itself",
+      "icon": "shield",
+      "summary": "A thin, oily barrier that decides what gets in.",
+      "cue_questions": [
+        "What is the membrane made of?",
+        "Which molecules cross without help?"
+      ],
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            {
+              "kind": "fact",
+              "text": "The membrane is a **phospholipid bilayer** with proteins embedded in it",
+              "claims": [
+                "c1"
+              ]
+            },
+            {
+              "kind": "fact",
+              "text": "Heads are hydrophilic and face the water on both sides",
+              "claims": [
+                "c1"
+              ],
+              "level": 2
+            },
+            {
+              "kind": "fact",
+              "text": "Tails are hydrophobic and face each other",
+              "claims": [
+                "c1"
+              ],
+              "level": 2
+            },
+            {
+              "kind": "result",
+              "text": "Small nonpolar molecules such as O_{2} and CO_{2} cross directly",
+              "claims": [
+                "c2"
+              ]
+            },
+            {
+              "kind": "result",
+              "text": "Ions and large polar molecules need a protein",
+              "claims": [
+                "c2"
+              ]
+            },
+            {
+              "kind": "exam",
+              "text": "Be able to explain why Na^{+} cannot cross the bilayer by itself",
+              "claims": [
+                "c3"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "definition",
+          "term": "Selectively permeable",
+          "definition": "Lets some substances through more easily than others.",
+          "claims": [
+            "c2"
+          ],
+          "example": "O_{2} crosses, glucose does not."
+        },
+        {
+          "type": "visual",
+          "caption": "Parts of an animal cell that matter here",
+          "claims": [
+            "c1"
+          ],
+          "spec": {
+            "kind": "labeled_structure",
+            "illustration": "cell",
+            "labels": [
+              {
+                "part": "membrane",
+                "text": "Membrane: the selective barrier"
+              },
+              {
+                "part": "cytoplasm",
+                "text": "Cytoplasm: the inside solution"
+              },
+              {
+                "part": "nucleus",
+                "text": "Nucleus"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec2",
+      "title": "Diffusion and osmosis",
+      "icon": "droplet",
+      "summary": "Particles spread out; water follows the solute.",
+      "cue_questions": [
+        "Which way does water move in osmosis?",
+        "What happens to a red blood cell in pure water?",
+        "What is tonicity?"
+      ],
+      "blocks": [
+        {
+          "type": "subheading",
+          "text": "Diffusion"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            {
+              "kind": "fact",
+              "text": "**Diffusion** is net movement from high to low concentration",
+              "claims": [
+                "c4"
+              ]
+            },
+            {
+              "kind": "fact",
+              "text": "It needs no energy from the cell",
+              "claims": [
+                "c4"
+              ]
+            },
+            {
+              "kind": "question",
+              "text": "Does it ever stop? Net movement stops at equilibrium, but particles keep moving",
+              "claims": [
+                "c5"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Osmosis"
+        },
+        {
+          "type": "definition",
+          "term": "Osmosis",
+          "definition": "Diffusion of water across a selectively permeable membrane, toward the higher solute concentration.",
+          "claims": [
+            "c6"
+          ]
+        },
+        {
+          "type": "slide_figure",
+          "figure_id": "S2.1",
+          "caption": "Water and solute on two sides of a membrane",
+          "alt": "Two compartments separated by a dashed membrane. The left side is dilute with few solute particles, the right side is concentrated with many.",
+          "claims": [
+            "c6"
+          ],
+          "size": "half"
+        },
+        {
+          "type": "comparison_table",
+          "columns": [
+            "Hypotonic",
+            "Isotonic",
+            "Hypertonic"
+          ],
+          "rows": [
+            {
+              "label": "Outside solution",
+              "cells": [
+                "less solute than the cell",
+                "the same",
+                "more solute than the cell"
+              ],
+              "claims": [
+                "c7"
+              ]
+            },
+            {
+              "label": "Water moves",
+              "cells": [
+                "into the cell",
+                "both ways equally",
+                "out of the cell"
+              ],
+              "claims": [
+                "c7"
+              ]
+            },
+            {
+              "label": "Animal cell",
+              "cells": [
+                "swells, may **lyse**",
+                "normal",
+                "shrivels (**crenation**)"
+              ],
+              "claims": [
+                "c8"
+              ]
+            },
+            {
+              "label": "Plant cell",
+              "cells": [
+                "turgid (healthy)",
+                "flaccid",
+                "plasmolysed"
+              ],
+              "claims": [
+                "w1"
+              ]
+            }
+          ],
+          "caption": "Tonicity compares the outside solution with the cell"
+        },
+        {
+          "type": "callout_row",
+          "callouts": [
+            {
+              "type": "callout",
+              "variant": "memory",
+              "text": "Hyp**o** makes the cell look like an **O**: round and swollen.",
+              "claims": [],
+              "title": "Memory trick"
+            },
+            {
+              "type": "callout",
+              "variant": "warning",
+              "text": "Tonicity describes the solution, not the cell.",
+              "claims": [
+                "c7"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "check_with_prof",
+          "text": "Your notes say a plant cell bursts in pure water; the textbook source says the wall prevents it. The slide for this was too blurry to read.",
+          "claims": [
+            "c8",
+            "w1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec3",
+      "title": "Protein-assisted transport",
+      "icon": "key",
+      "summary": "Doors and pumps for everything that cannot cross alone.",
+      "cue_questions": [
+        "Why is facilitated diffusion still passive?",
+        "What does the Na^{+}/K^{+} pump move each cycle?"
+      ],
+      "blocks": [
+        {
+          "type": "visual",
+          "caption": "Passive versus active transport",
+          "claims": [
+            "c4",
+            "c9",
+            "c10"
+          ],
+          "spec": {
+            "kind": "comparison",
+            "left_title": "Passive",
+            "left": [
+              "Down the gradient",
+              "No ATP",
+              "Diffusion, osmosis, channels"
+            ],
+            "right_title": "Active",
+            "right": [
+              "Against the gradient",
+              "Uses ATP",
+              "Pumps such as Na^{+}/K^{+}"
+            ],
+            "shared": [
+              "Can involve membrane proteins"
+            ]
+          }
+        },
+        {
+          "type": "bullets",
+          "items": [
+            {
+              "kind": "fact",
+              "text": "**Channel proteins** open a pore for ions or water",
+              "claims": [
+                "c10"
+              ]
+            },
+            {
+              "kind": "fact",
+              "text": "**Carrier proteins** change shape to move one solute at a time",
+              "claims": [
+                "c10"
+              ]
+            },
+            {
+              "kind": "example",
+              "text": "Aquaporins are channels for water",
+              "claims": [
+                "w2"
+              ]
+            },
+            {
+              "kind": "result",
+              "text": "Both follow the gradient, so this is still passive",
+              "claims": [
+                "c10"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "The sodium–potassium pump"
+        },
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "text": "Three Na^{+} bind on the inside",
+              "claims": [
+                "c11"
+              ]
+            },
+            {
+              "text": "ATP adds a phosphate and the pump changes shape",
+              "claims": [
+                "c11"
+              ]
+            },
+            {
+              "text": "Three Na^{+} are released outside",
+              "claims": [
+                "c11"
+              ]
+            },
+            {
+              "text": "Two K^{+} bind outside and the phosphate leaves",
+              "claims": [
+                "c11"
+              ]
+            },
+            {
+              "text": "The pump returns to its first shape and releases two K^{+} inside",
+              "claims": [
+                "c11"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "visual",
+          "caption": "One turn of the pump",
+          "claims": [
+            "c11"
+          ],
+          "spec": {
+            "kind": "cycle",
+            "center": "Na^{+}/K^{+} pump",
+            "stages": [
+              {
+                "label": "3 Na^{+} bind inside",
+                "role": "input"
+              },
+              {
+                "label": "ATP phosphorylates",
+                "role": "energy"
+              },
+              {
+                "label": "3 Na^{+} leave",
+                "role": "output"
+              },
+              {
+                "label": "2 K^{+} bind outside",
+                "role": "input"
+              },
+              {
+                "label": "2 K^{+} enter",
+                "role": "output"
+              }
+            ]
+          }
+        },
+        {
+          "type": "formula",
+          "expression": "ΔG = RT ln([C]_{in} / [C]_{out}) + zFΔV",
+          "claims": [
+            "w3"
+          ],
+          "label": "energy needed to bring in one mole of an ion"
+        },
+        {
+          "type": "callout",
+          "variant": "side_note",
+          "text": "The formula was added from the web because the slides mention the gradient's energy without defining it.",
+          "claims": [
+            "w3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sec4",
+      "title": "Bulk transport",
+      "icon": "stack",
+      "summary": "Whole packages move in vesicles.",
+      "cue_questions": [
+        "How does a cell take in something too big for a protein?",
+        "How do endocytosis and exocytosis differ?"
+      ],
+      "blocks": [
+        {
+          "type": "visual",
+          "caption": "Types of bulk transport",
+          "claims": [
+            "c12",
+            "c13"
+          ],
+          "spec": {
+            "kind": "hierarchy",
+            "root": "Bulk transport (uses ATP)",
+            "branches": [
+              {
+                "label": "Endocytosis (in)",
+                "children": [
+                  "Phagocytosis: solids",
+                  "Pinocytosis: fluid",
+                  "Receptor-mediated"
+                ]
+              },
+              {
+                "label": "Exocytosis (out)",
+                "children": [
+                  "Secretion of hormones",
+                  "Waste removal"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "definition",
+          "term": "Vesicle",
+          "definition": "A small sac of membrane that carries material inside the cell.",
+          "claims": [
+            "c12"
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            {
+              "kind": "fact",
+              "text": "**Endocytosis** folds the membrane inward around the material",
+              "claims": [
+                "c12"
+              ]
+            },
+            {
+              "kind": "fact",
+              "text": "**Exocytosis** fuses a vesicle with the membrane to release its contents",
+              "claims": [
+                "c13"
+              ]
+            },
+            {
+              "kind": "example",
+              "text": "Nerve cells release neurotransmitter by exocytosis",
+              "claims": [
+                "c13"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "takeaways",
+          "items": [
+            {
+              "text": "Gradient down: free. Gradient up: ATP.",
+              "claims": [
+                "c4",
+                "c9"
+              ]
+            },
+            {
+              "text": "Water moves toward more solute.",
+              "claims": [
+                "c6"
+              ]
+            },
+            {
+              "text": "Too big for a protein? Use a vesicle.",
+              "claims": [
+                "c12"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "text": "Cells move substances passively when the gradient helps (diffusion, osmosis, channels and carriers) and actively when it does not (pumps and vesicles). Comparing solute on both sides tells you where water goes.",
+    "claims": [
+      "c4",
+      "c6",
+      "c9",
+      "c12"
+    ]
+  },
+  "self_quiz": [
+    {
+      "question": "A cell is placed in a hypertonic solution. What happens?",
+      "answer": "Water leaves and the cell shrivels.",
+      "claims": [
+        "c7",
+        "c8"
+      ]
+    },
+    {
+      "question": "How many Na^{+} and K^{+} move per ATP?",
+      "answer": "Three Na^{+} out, two K^{+} in.",
+      "claims": [
+        "c11"
+      ]
+    },
+    {
+      "question": "Why can O_{2} cross without a protein?",
+      "answer": "It is small and nonpolar, so it passes through the hydrophobic tails.",
+      "claims": [
+        "c2"
+      ]
+    },
+    {
+      "question": "What does exocytosis do?",
+      "answer": "It releases material by fusing a vesicle with the membrane.",
+      "claims": [
+        "c13"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "kind": "slide",
+      "label": "IMG_2041.jpg"
+    },
+    {
+      "key": "S2",
+      "kind": "slide",
+      "label": "IMG_2042.jpg"
+    },
+    {
+      "key": "S3",
+      "kind": "slide",
+      "label": "IMG_2044.jpg"
+    },
+    {
+      "key": "S4",
+      "kind": "slide",
+      "label": "IMG_2045.jpg"
+    },
+    {
+      "key": "N1",
+      "kind": "notes",
+      "label": "lecture 4 notes.txt"
+    },
+    {
+      "key": "W1",
+      "kind": "web",
+      "label": "https://openstax.org/books/biology-2e/pages/5-2-passive-transport"
+    },
+    {
+      "key": "W2",
+      "kind": "web",
+      "label": "https://openstax.org/books/biology-2e/pages/5-3-active-transport"
+    }
+  ],
+  "claims_index": {
+    "c1": [
+      "S1"
+    ],
+    "c2": [
+      "S1",
+      "N1"
+    ],
+    "c3": [
+      "S1"
+    ],
+    "c4": [
+      "S2"
+    ],
+    "c5": [
+      "N1"
+    ],
+    "c6": [
+      "S2"
+    ],
+    "c7": [
+      "S2"
+    ],
+    "c8": [
+      "N1"
+    ],
+    "c9": [
+      "S3"
+    ],
+    "c10": [
+      "S3"
+    ],
+    "c11": [
+      "S3",
+      "N1"
+    ],
+    "c12": [
+      "S4"
+    ],
+    "c13": [
+      "S4"
+    ],
+    "w1": [
+      "W1"
+    ],
+    "w2": [
+      "W1"
+    ],
+    "w3": [
+      "W2"
+    ]
+  }
+}
