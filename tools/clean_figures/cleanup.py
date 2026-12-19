@@ -12,8 +12,13 @@ MAX_SIDE = 1200  # Of the finished figure.
 WORKING_SIDE = 3000
 MIN_WIDTH, MIN_HEIGHT = 280, 160
 MIN_SHARPNESS = 0.135  # See sharpness(); labels stop being readable around here.
+MIN_PAGE_SHARPNESS = 0.3  # The same blur, measured on a whole slide with its text.
+MIN_DETAIL = 0.05  # Less than this is an empty area.
 MAX_SLIDE_SHARE = 0.8  # A crop this large is the slide itself, not a figure on it.
 PADDING = 0.015
+RIM = 0.006
+MIN_ON_SLIDE = 0.6  # Of the box around a figure.
+MIN_AGREEMENT = 0.4  # Shared area of the box and the picture found near it, over their union.
 
 
 class FigureRejected(ValueError):
@@ -56,6 +61,11 @@ def corners_of(box, width, height):
     return np.float32([[left, top], [right, top], [right, bottom], [left, bottom]])
 
 
+def overlap(one, other):
+    """The area two convex shapes share."""
+    return cv2.intersectConvexConvex(cv2.convexHull(one), cv2.convexHull(other))[0]
+
+
 def find_slide(image, corners):
     """The four corners of the slide or screen around the figure, clockwise from top left."""
     height, width = image.shape[:2]
@@ -74,9 +84,8 @@ def find_slide(image, corners):
             if len(quad) != 4 or area < 0.2 * small.shape[0] * small.shape[1]:
                 continue
             points = quad.reshape(4, 2).astype(np.float32) / scale
-            # The whole figure must lie on the slide, give or take the border line.
-            inside = [cv2.pointPolygonTest(points, tuple(map(float, c)), True) for c in corners]
-            if min(inside) < -0.02 * max(height, width):
+            # Intake's boxes are rough and may reach past the slide. Cropping stops at its edge.
+            if overlap(points, corners) < MIN_ON_SLIDE * cv2.contourArea(corners):
                 continue
             if best is None or area > best[0]:
                 best = area, points
@@ -105,7 +114,31 @@ def straighten(image, corners):
     target = np.float32([[0, 0], [width, 0], [width, height], [0, height]])
     transform = cv2.getPerspectiveTransform(slide, target)
     flat = cv2.warpPerspective(image, transform, (width, height), flags=cv2.INTER_CUBIC)
-    return flat, cv2.perspectiveTransform(corners[None], transform)[0]
+    # The outermost pixels mix with whatever is behind the slide.
+    rim = max(2, round(RIM * max(width, height)))
+    corners = cv2.perspectiveTransform(corners[None], transform)[0] - np.float32(rim)
+    return flat[rim:-rim, rim:-rim], corners
+
+
+def snap(image, corners):
+    """Move a rough box onto the picture it points at, when that has a clear outline."""
+    height, width = image.shape[:2]
+    scale = 800 / max(height, width)
+    small = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    gray = cv2.GaussianBlur(cv2.cvtColor(small, cv2.COLOR_RGB2GRAY), (5, 5), 0)
+    # Uneven light leaves no edges on the empty slide, so an outline belongs to something on it.
+    edges = cv2.dilate(cv2.Canny(gray, 30, 90), np.ones((5, 5), np.uint8))
+    left, top = corners.min(axis=0) * scale
+    right, bottom = corners.max(axis=0) * scale
+    best = None
+    for contour in cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, h = cv2.boundingRect(contour)
+        shared = max(0, min(right, x + w) - max(left, x)) * max(0, min(bottom, y + h) - max(top, y))
+        both = w * h + (right - left) * (bottom - top) - shared
+        solid = cv2.contourArea(contour) > 0.75 * w * h
+        if solid and shared > MIN_AGREEMENT * both and (best is None or shared > best[0]):
+            best = shared, np.float32([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]) / scale
+    return corners if best is None else best[1]
 
 
 def crop_to(image, corners):
@@ -135,8 +168,25 @@ def sharpness(image):
     return np.percentile(np.abs(cv2.Laplacian(gray, cv2.CV_64F)), 99.7) / (light - dark)
 
 
+def is_blurry(figure, page):
+    """Photographs are softer than drawings, so judge the camera by the text around them."""
+    own = sharpness(figure)
+    return own < MIN_SHARPNESS and (own < MIN_DETAIL or sharpness(page) < MIN_PAGE_SHARPNESS)
+
+
+def neutral_light(image):
+    """Remove the room's tint from a photograph, judging by the strip of bare slide around it."""
+    n = max(3, round(0.008 * max(image.shape[:2])))
+    sides = (image[:n], image[-n:], image[:, :n], image[:, -n:])
+    strip = np.concatenate([side.reshape(-1, 3) for side in sides]).astype(np.float32)
+    white = np.median(strip, axis=0)
+    if white.min() < 90 or np.ptp(white) > 90 or np.abs(strip - white).mean() > 20:
+        return image  # Not bare, light slide.
+    return np.clip(image * (245 / white), 0, 255).astype(np.uint8)
+
+
 def even_lighting(image):
-    """Turn a tinted or unevenly lit light background white. Photographs are left alone."""
+    """Turn a tinted or unevenly lit light background white."""
     side = max(image.shape[:2])
     size = max(15, side // 20) | 1
     small = cv2.resize(image, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
@@ -145,7 +195,7 @@ def even_lighting(image):
     background = cv2.GaussianBlur(background, (0, 0), size / 4)
     near = np.abs(small.astype(int) - background).max(axis=2) < 18
     if near.mean() < 0.5 or np.median(background) < 110:
-        return image
+        return neutral_light(image)
     paper = np.median(background.reshape(-1, 3), axis=0)
     # Only lighting varies smoothly; a coloured panel should keep its colour.
     uneven = np.abs(background - paper).max(axis=2)
@@ -161,8 +211,9 @@ def clean_figure(data: bytes, content_type: str, page: int, box) -> tuple[bytes,
     corners = corners_of(box, image.shape[1], image.shape[0])
     if content_type != "application/pdf":
         image, corners = straighten(image, corners)
-    figure = crop_to(image, corners)
-    if sharpness(figure) < MIN_SHARPNESS:
+    crop_to(image, corners)  # A box around the whole slide must not pass by snapping to a part.
+    figure = crop_to(image, snap(image, corners))
+    if is_blurry(figure, image):
         raise FigureRejected("blurry")
     scale = min(1, MAX_SIDE / max(figure.shape[:2]))
     if scale < 1:
