@@ -93,10 +93,10 @@
 <section class="section">
   <div class="main">
     <div class="sec-start">
-      <aside class="cue">
+      <aside class="cue"><div class="cue-box">
         <div class="cue-label">Ask yourself</div>
         {%- for question in section.cue_questions %}<p>{{ question | rich }}</p>{% endfor %}
-      </aside>
+      </div></aside>
       <div class="sec-head">
         <span class="sec-title"><span class="sec-icon">{{ icon(section.icon) }}</span>{{ loop.index }}. {{ section.title | rich }}</span>
         <div class="sec-summary">{{ section.summary | rich }}</div>

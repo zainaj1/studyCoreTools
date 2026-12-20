@@ -54,8 +54,11 @@ sup { vertical-align: 0.4em; }
 .section { margin-top: 12pt; }
 .section::after { content: ""; display: block; clear: both; }
 .section + .section { border-top: 0.6pt dashed var(--rule); padding-top: 10pt; }
-.cue { float: left; width: 88pt; margin-left: -112pt; padding-right: 8pt;
-       font-size: 9pt; color: var(--coral-800); }
+/* The box inside the float is one unbreakable line. A plain float was split between pages, and its
+   second half was printed over the full list when the section start moved to the next page. */
+.cue { float: left; margin-left: -112pt; line-height: 0; }
+.cue-box { display: inline-block; vertical-align: top; width: 88pt; padding-right: 8pt;
+           font-size: 9pt; line-height: 1.5; color: var(--coral-800); }
 .cue .cue-label { font-family: "Caveat", "StudyCore Symbols"; font-weight: 700; font-size: 13pt; color: var(--coral-400); }
 .cue p { margin: 0 0 6pt; }
 .main { margin-left: 100pt; padding-left: 12pt; border-left: 1.5pt solid var(--coral-100); }

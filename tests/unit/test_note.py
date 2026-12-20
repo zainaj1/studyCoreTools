@@ -249,3 +249,47 @@ def test_quiz_questions_are_numbered_in_order():
     text = "".join(pages_of(content)[1])
     quiz = text[text.index("Test yourself") :]
     assert re.findall(r"(?m)^\s*(\d)\. ", quiz) == ["1", "2", "3"]
+
+
+def test_cue_questions_stay_whole_beside_their_heading():
+    """They were once split at the end of a page, then printed over each other on the next."""
+    questions = [
+        "Why does osmosis not require an energy input at all?",
+        "How can you identify the direction of osmosis in a diagram?",
+        "What is osmosis and what drives the direction of water movement?",
+    ]
+    content = load("membrane_transport")
+    content["sections"][1].update(title="Osmosis heading", cue_questions=questions)
+    html = html_for(content)
+    body = html.index(">", html.index("<body")) + 1
+    starts = [found.start() for found in re.finditer('<section class="section">', html)]
+    part = html[starts[1] : starts[2]]
+    for height in range(480, 660, 12):  # Push the section down across the end of the page.
+        filler = f'{html[:body]}<div style="height:{height}pt"></div>{part}'
+        pdf = HTML(
+            string=filler, base_url=f"{NOTE_FOLDER}/", url_fetcher=BundledFiles()
+        ).write_pdf()
+        pages = [flat(page.extract_text()) for page in PdfReader(BytesIO(pdf)).pages]
+        home = next(page for page in pages if "Osmosisheading" in page)
+        for question in map(flat, questions):
+            assert sum(page.count(question) for page in pages) == home.count(question) == 1, height
+
+
+def test_short_sections_leave_room_for_their_cue_questions():
+    content = load("sorting_algorithms")
+    claim = next(iter(content["claims_index"]))
+    block = {"type": "definition", "term": "T", "definition": "Short", "claims": [claim]}
+    question = "How can you tell which way the water moves in a diagram with two sides?"
+    content["sections"] = [
+        {**content["sections"][0], "id": f"sec{n}", "title": f"Part {n}", "blocks": [block],
+         "cue_questions": [question, question, f"Last one{n}?"]}
+        for n in range(1, 7)
+    ]  # fmt: skip
+    for page in pypdfium2.PdfDocument(pages_of(content)[0]):
+        layer, marks = page.get_textpage(), []
+        for word in ("Ask yourself", "Last one"):
+            search = layer.search(word)
+            while match := search.get_next():
+                marks.append((layer.get_charbox(match[0])[1], word))
+        order = [word for _, word in sorted(marks, reverse=True)]
+        assert order == ["Ask yourself", "Last one"] * (len(order) // 2)
